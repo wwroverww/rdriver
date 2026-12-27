@@ -76,7 +76,7 @@ function style(){
  return st;
 }
 const map=new maplibregl.Map({container:'map',style:style(),center:me,zoom:15.6,pitch:62,bearing:-15,maxPitch:75,antialias:true});
-map.on('load',()=>$('warn').hidden=true);
+map.once('styledata',()=>$('warn').hidden=true);
 const el=document.createElement('div');el.className='me';
 el.innerHTML='<svg viewBox="0 0 46 46"><path d="M23 4L40 39 23 31 6 39Z" fill="#2a8bf2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>';
 const arrow=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(me).addTo(map);
@@ -147,7 +147,7 @@ function roadName(){
 fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json];node[highway=speed_camera](35.95,43.75,36.45,44.30);out;'))
  .then(x=>x.json()).then(j=>{cams=j.elements.map(n=>({c:[n.lon,n.lat],v:parseInt(n.tags?.maxspeed)||0}));map.getSource('k')?.setData(camData())})
  .catch(()=>camNote='کامێراکان بار نەبوون');
-map.on('load',()=>map.getSource('k').setData(camData()));
+map.once('styledata',()=>map.getSource('k')?.setData(camData()));
 let warn=false,audio=null,last=0;
 function unlock(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}
 document.addEventListener('touchend',unlock);document.addEventListener('click',unlock);
@@ -187,7 +187,7 @@ function locate(){
 }
 $('gps').onclick=()=>locate();
 map.on('dragstart',()=>follow=false);
-map.on('load',locate);
+map.once('styledata',locate);
 $('theme').onclick=()=>{mode=(mode+1)%3;map.setStyle(style());$('theme').textContent=['تاریک','ڕووناک','مانگی'][mode]};
 $('tilt').onclick=()=>{const flat=map.getPitch()>20;map.easeTo({pitch:flat?0:62});$('tilt').textContent=flat?'2D':'3D'};
 $('stop').onclick=()=>{started=false;dest=null;$('go').hidden=true;route=null;pin?.remove();map.getSource('r').setData(line([]));$('street').hidden=true;
