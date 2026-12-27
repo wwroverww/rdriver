@@ -1,716 +1,319 @@
+
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ROVER MAPS</title>
 
-<title>Erest Grocery</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.js"></script>
 
 <style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101820;color:#fff}
+#map{position:absolute;inset:0}
 
-*{
-  box-sizing:border-box;
+.header{
+position:absolute;top:15px;left:14px;right:14px;z-index:5;
+height:65px;padding:10px 16px;border-radius:17px;
+background:#101b28ed;border:1px solid #ffffff18;
+display:flex;align-items:center;justify-content:space-between;
+box-shadow:0 5px 25px #0005
 }
+.logo{font-size:21px;font-weight:900;letter-spacing:1px;color:#42d99a}
+.subtitle{font-size:10px;color:#a9b7c3;margin-top:4px;letter-spacing:1px}
+.live{font-size:11px;color:#42d99a}
+.live:before{content:"";display:inline-block;width:7px;height:7px;
+border-radius:50%;background:#42d99a;margin-left:7px}
 
-body{
-  margin:0;
-  min-height:100vh;
-  background:#080910;
-  color:white;
-  font-family:Arial,sans-serif;
-  padding:25px 12px;
+.search{
+position:absolute;top:92px;left:14px;right:14px;z-index:5;
+background:#111e2bed;border:1px solid #ffffff18;
+border-radius:14px;padding:9px
 }
-
-.card{
-  max-width:760px;
-  margin:auto;
-  background:#17181f;
-  border:1px solid #363741;
-  border-radius:28px;
-  padding:35px 20px;
-  text-align:center;
+.search input{
+width:100%;height:43px;background:#202f40;border:0;
+border-radius:9px;padding:0 13px;color:white;
+font-size:14px;outline:none
 }
+.search input::placeholder{color:#aab7c3}
 
-.logo{
-  direction:ltr;
-  color:#bd55dc;
-  font-size:42px;
-  font-weight:800;
+.panel{
+position:absolute;bottom:14px;left:12px;right:12px;z-index:5;
+background:#111c29f5;border:1px solid #ffffff1a;
+border-radius:22px;padding:16px;
+box-shadow:0 5px 30px #0008
 }
-
-.subtitle{
-  color:#bbb;
-  font-size:18px;
-  margin:12px 0 30px;
+.panel-title{font-size:14px;font-weight:bold;margin-bottom:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{
+background:#202f40;border-radius:13px;padding:13px;
+text-align:center
 }
-
-.upload{
-  width:100%;
-  border:4px dashed #b14ddd;
-  background:#fff;
-  color:#111;
-  border-radius:25px;
-  padding:38px 15px;
+.stat strong{display:block;color:#42d99a;font-size:23px;margin-bottom:5px}
+.stat span{font-size:11px;color:#aab7c3}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+button{
+height:45px;border:0;border-radius:11px;
+background:#26384a;color:#fff;font-weight:bold;font-size:13px
 }
-
-#fileInput{
-  display:none;
+button.primary{background:#13a878;color:white}
+button.danger{background:#853d49}
+.message{
+margin-top:12px;font-size:11px;color:#b8c6d2;
+line-height:1.7
 }
-
-.selectButton{
-  display:inline-block;
-  background:#fff;
-  color:#111;
-  border:0;
-  font-size:21px;
-  font-weight:bold;
-  cursor:pointer;
-  padding:10px 20px;
+.car-marker{
+width:42px;height:58px;filter:drop-shadow(0 4px 5px #0008);
 }
-
-.small{
-  color:#777;
-  margin-top:8px;
-  font-size:15px;
-}
-
-#status{
-  min-height:30px;
-  margin:22px 0;
-  color:#d65be7;
-  font-weight:bold;
-}
-
-button.action{
-  border:0;
-  border-radius:13px;
-  padding:14px 24px;
-  margin:5px;
-  color:white;
-  background:#b94fda;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-button.action:disabled{
-  opacity:.35;
-}
-
-#downloadAll{
-  background:#159447;
-}
-
-#progress{
-  display:none;
-  margin-top:20px;
-  height:8px;
-  background:#292a32;
-  border-radius:20px;
-  overflow:hidden;
-}
-
-#bar{
-  height:100%;
-  width:0%;
-  background:#bd55dc;
-  transition:.3s;
-}
-
-#results{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:15px;
-  margin-top:25px;
-}
-
-.result{
-  background:#292a32;
-  padding:12px;
-  border-radius:18px;
-}
-
-.result img{
-  width:100%;
-  height:230px;
-  object-fit:contain;
-  background:#fff;
-  border-radius:12px;
-}
-
-.filename{
-  color:#bbb;
-  font-size:13px;
-  margin:8px;
-  direction:ltr;
-  word-break:break-all;
-}
-
-.download{
-  width:100%;
-  border:0;
-  border-radius:10px;
-  padding:12px;
-  background:#b94fda;
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.footer{
-  margin-top:30px;
-  color:#777;
-  direction:ltr;
-}
-
-@media(max-width:600px){
-
-  .logo{
-    font-size:34px;
-  }
-
-  #results{
-    grid-template-columns:1fr;
-  }
-
-}
-
+.car-marker svg{width:100%;height:100%}
+.mapboxgl-ctrl-group{border-radius:12px!important;overflow:hidden}
+.mapboxgl-ctrl button{height:30px}
 </style>
 </head>
 
-
 <body>
 
-<div class="card">
+<div id="map"></div>
 
-  <div class="logo">
-    Erest grocery
-  </div>
-
-  <div class="subtitle">
-    وێنەکەت بکە بە پشتی سپی
-  </div>
-
-
-  <div class="upload">
-
-    <button
-      class="selectButton"
-      id="selectButton"
-      type="button"
-    >
-      📁 وێنەکان هەڵبژێرە
-    </button>
-
-    <div class="small">
-      تا ١٠ وێنە یەکجار
-    </div>
-
-    <input
-      id="fileInput"
-      type="file"
-      accept="image/*"
-      multiple
-    >
-
-  </div>
-
-
-  <div id="status">
-    هیچ وێنەیەک هەڵنەبژێردراوە
-  </div>
-
-
-  <button
-    id="processButton"
-    class="action"
-    type="button"
-    disabled
-  >
-    ✨ سڕینەوەی پشتەوە
-  </button>
-
-
-  <button
-    id="downloadAll"
-    class="action"
-    type="button"
-    disabled
-  >
-    ⬇️ هەمووی دابەزێنە
-  </button>
-
-
-  <div id="progress">
-    <div id="bar"></div>
-  </div>
-
-
-  <div id="results"></div>
-
-
-  <div class="footer">
-    rover & paiwast
-  </div>
-
+<div class="header">
+ <div>
+  <div class="logo">ROVER MAPS</div>
+  <div class="subtitle">SMART NAVIGATION SYSTEM</div>
+ </div>
+ <div class="live">ONLINE</div>
 </div>
 
+<div class="search">
+ <input id="destination" placeholder="گەڕان بەدوای شوێنی مەبەستدا...">
+</div>
 
-<script type="module">
+<div class="panel">
+ <div class="panel-title">NAVIGATION</div>
 
-import {
-  removeBackground
-}
-from
-"https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+ <div class="stats">
+  <div class="stat">
+   <strong id="distance">--</strong>
+   <span>دووری گەشت · KM</span>
+  </div>
+  <div class="stat">
+   <strong id="duration">--</strong>
+   <span>کاتی گەشت</span>
+  </div>
+ </div>
 
+ <div class="buttons">
+  <button class="primary" onclick="myLocation()">شوێنی من</button>
+  <button onclick="manualMode()">دیاریکردنی ئۆتۆمبێل</button>
+  <button class="primary" onclick="makeRoute()">دەستپێکردنی ڕێگا</button>
+  <button class="danger" onclick="clearRoute()">پاککردنەوەی ڕێگا</button>
+ </div>
 
-const fileInput =
-  document.getElementById("fileInput");
+ <div class="message" id="message">
+  شوێنی ئۆتۆمبێل دیاری بکە بۆ دەستپێکردنی گەشت.
+ </div>
+</div>
 
-const selectButton =
-  document.getElementById("selectButton");
+<script>
+mapboxgl.accessToken='YOUR_NEW_PUBLIC_MAPBOX_TOKEN';
 
-const processButton =
-  document.getElementById("processButton");
+const map=new mapboxgl.Map({
+ container:'map',
+ style:'mapbox://styles/mapbox/streets-v12',
+ center:[44.0092,36.1911],
+ zoom:14,
+ pitch:65,
+ bearing:-15,
+ antialias:true
+});
 
-const downloadAll =
-  document.getElementById("downloadAll");
+map.addControl(new mapboxgl.NavigationControl(),'bottom-right');
 
-const status =
-  document.getElementById("status");
+let carMarker=null;
+let startPoint=null;
+let choosingCar=false;
 
-const results =
-  document.getElementById("results");
+const carHTML=`
+<div class="car-marker">
+<svg viewBox="0 0 80 110" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="body" x1="0" x2="1" y1="0" y2="1">
+  <stop offset="0" stop-color="#ffffff"/>
+  <stop offset=".45" stop-color="#b8c6d1"/>
+  <stop offset="1" stop-color="#687b8b"/>
+ </linearGradient>
+ <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1">
+  <stop offset="0" stop-color="#24465e"/>
+  <stop offset="1" stop-color="#071521"/>
+ </linearGradient>
+</defs>
+<path d="M19 23 Q19 8 31 5 L49 5 Q61 8 61 23 L69 39 L70 82 Q68 101 54 104 L26 104 Q12 101 10 82 L11 39Z"
+fill="#17212b" stroke="#050b11" stroke-width="3"/>
+<path d="M20 26 Q22 12 33 11 L47 11 Q58 12 60 26 L64 42 L16 42Z"
+fill="url(#body)" stroke="#637687" stroke-width="2"/>
+<path d="M19 44 L61 44 L65 78 Q63 94 52 98 L28 98 Q17 94 15 78Z"
+fill="url(#body)" stroke="#526777" stroke-width="2"/>
+<path d="M23 29 Q25 19 34 17 L46 17 Q55 19 57 29 L60 40 L20 40Z"
+fill="url(#glass)" stroke="#506b7e" stroke-width="2"/>
+<path d="M18 49 L62 49 L60 73 L20 73Z" fill="url(#glass)" stroke="#607c8f" stroke-width="2"/>
+<path d="M25 77 L55 77 L52 92 L28 92Z" fill="#233b4b"/>
+<path d="M12 30 L17 30 L18 44 L11 43Z" fill="#111820"/>
+<path d="M63 30 L68 30 L69 43 L62 44Z" fill="#111820"/>
+<path d="M11 75 L17 75 L17 89 L10 88Z" fill="#111820"/>
+<path d="M63 75 L69 75 L70 88 L63 89Z" fill="#111820"/>
+<path d="M21 12 L29 8 L29 5 L23 7Z" fill="#e8f6ff"/>
+<path d="M51 8 L59 12 L57 7 L51 5Z" fill="#e8f6ff"/>
+<path d="M23 96 L31 101 L49 101 L57 96" fill="none" stroke="#405362" stroke-width="2"/>
+<path d="M34 4 L40 0 L46 4" fill="none" stroke="#ffffff" stroke-width="2"/>
+</svg>
+</div>`;
 
-const progress =
-  document.getElementById("progress");
-
-const bar =
-  document.getElementById("bar");
-
-
-let files = [];
-
-let finished = [];
-
-
-/* =========================
-   OPEN FILE PICKER
-========================= */
-
-selectButton.onclick = function(){
-
-  fileInput.click();
-
-};
-
-
-/* =========================
-   SELECT FILES
-========================= */
-
-fileInput.addEventListener(
-  "change",
-  function(){
-
-    files =
-      Array.from(
-        this.files
-      ).slice(0,10);
-
-
-    results.innerHTML = "";
-
-    finished = [];
-
-    downloadAll.disabled = true;
-
-
-    if(files.length === 0){
-
-      processButton.disabled = true;
-
-      status.textContent =
-        "هیچ وێنەیەک هەڵنەبژێردراوە";
-
-      return;
-
-    }
-
-
-    processButton.disabled = false;
-
-
-    status.textContent =
-      files.length +
-      " وێنە هەڵبژێردراوە ✅";
-
+map.on('load',()=>{
+ const layers=map.getStyle().layers;
+ let label;
+ for(const l of layers){
+  if(l.type==='symbol'&&l.layout&&l.layout['text-field']){
+   label=l.id;break;
   }
-);
-
-
-/* =========================
-   PROCESS
-========================= */
-
-processButton.onclick =
-async function(){
-
-  if(files.length === 0){
-    return;
-  }
-
-
-  processButton.disabled = true;
-
-  downloadAll.disabled = true;
-
-  results.innerHTML = "";
-
-  finished = [];
-
-  progress.style.display = "block";
-
-
-  for(
-    let i=0;
-    i<files.length;
-    i++
-  ){
-
-    const file = files[i];
-
-
-    status.textContent =
-      "AI خەریکی کارکردنە... " +
-      (i+1) +
-      " / " +
-      files.length;
-
-
-    bar.style.width =
-      ((i/files.length)*100) +
-      "%";
-
-
-    try{
-
-
-      /* REMOVE BACKGROUND */
-
-      const transparent =
-        await removeBackground(
-          file,
-          {
-            model:"isnet",
-            output:{
-              format:"image/png",
-              quality:1
-            }
-          }
-        );
-
-
-      /* WHITE BACKGROUND */
-
-      const finalBlob =
-        await makeWhite(
-          transparent
-        );
-
-
-      const name =
-        file.name
-        .replace(/\.[^/.]+$/,"")
-        + ".png";
-
-
-      const url =
-        URL.createObjectURL(
-          finalBlob
-        );
-
-
-      showResult(
-        url,
-        finalBlob,
-        name
-      );
-
-
-      finished.push({
-        blob:finalBlob,
-        name:name
-      });
-
-
-    }
-    catch(error){
-
-      console.error(error);
-
-      status.innerHTML =
-        "❌ هەڵە لە وێنەی " +
-        (i+1) +
-        "<br><small>" +
-        error.message +
-        "</small>";
-
-    }
-
-  }
-
-
-  bar.style.width = "100%";
-
-
-  if(finished.length){
-
-    status.textContent =
-      "تەواو بوو ✅ " +
-      finished.length +
-      " وێنە";
-
-    downloadAll.disabled = false;
-
-  }
-
-
-  processButton.disabled = false;
-
-};
-
-
-/* =========================
-   WHITE BACKGROUND
-========================= */
-
-async function makeWhite(blob){
-
-  const url =
-    URL.createObjectURL(blob);
-
-
-  const img =
-    new Image();
-
-
-  await new Promise(
-    (resolve,reject)=>{
-
-      img.onload = resolve;
-
-      img.onerror = reject;
-
-      img.src = url;
-
-    }
-  );
-
-
-  const canvas =
-    document.createElement(
-      "canvas"
-    );
-
-
-  canvas.width =
-    img.naturalWidth;
-
-  canvas.height =
-    img.naturalHeight;
-
-
-  const ctx =
-    canvas.getContext("2d");
-
-
-  ctx.fillStyle =
-    "#ffffff";
-
-
-  ctx.fillRect(
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
-
-
-  ctx.drawImage(
-    img,
-    0,
-    0
-  );
-
-
-  URL.revokeObjectURL(url);
-
-
-  return new Promise(
-    resolve=>{
-
-      canvas.toBlob(
-        resolve,
-        "image/png",
-        1
-      );
-
-    }
-  );
-
+ }
+ if(!map.getLayer('rover-buildings')){
+  map.addLayer({
+   id:'rover-buildings',
+   source:'composite',
+   'source-layer':'building',
+   filter:['==',['get','extrude'],'true'],
+   type:'fill-extrusion',
+   minzoom:14,
+   paint:{
+    'fill-extrusion-color':'#aebdca',
+    'fill-extrusion-height':['get','height'],
+    'fill-extrusion-base':['get','min_height'],
+    'fill-extrusion-opacity':0.85
+   }
+  },label);
+ }
+});
+
+function setCar(point){
+ startPoint=[point.lng,point.lat];
+
+ if(carMarker){
+  carMarker.setLngLat(point);
+ }else{
+  const el=document.createElement('div');
+  el.innerHTML=carHTML;
+  carMarker=new mapboxgl.Marker({
+   element:el,
+   draggable:true,
+   rotationAlignment:'map'
+  }).setLngLat(point).addTo(map);
+
+  carMarker.on('dragend',()=>{
+   const p=carMarker.getLngLat();
+   startPoint=[p.lng,p.lat];
+   document.getElementById('message').innerText=
+   'شوێنی ئۆتۆمبێل نوێکرایەوە.';
+  });
+ }
+ document.getElementById('message').innerText=
+ 'شوێنی ئۆتۆمبێل دیاریکرا. دەتوانیت نیشانەکە بجوڵێنیت.';
 }
 
-
-/* =========================
-   SHOW RESULT
-========================= */
-
-function showResult(
-  url,
-  blob,
-  name
-){
-
-  const box =
-    document.createElement(
-      "div"
-    );
-
-  box.className =
-    "result";
-
-
-  const img =
-    document.createElement(
-      "img"
-    );
-
-  img.src = url;
-
-
-  const filename =
-    document.createElement(
-      "div"
-    );
-
-  filename.className =
-    "filename";
-
-  filename.textContent =
-    name;
-
-
-  const button =
-    document.createElement(
-      "button"
-    );
-
-  button.className =
-    "download";
-
-  button.textContent =
-    "⬇️ Download PNG";
-
-
-  button.onclick =
-    function(){
-
-      download(
-        blob,
-        name
-      );
-
-    };
-
-
-  box.appendChild(img);
-
-  box.appendChild(filename);
-
-  box.appendChild(button);
-
-
-  results.appendChild(box);
-
+function manualMode(){
+ choosingCar=true;
+ document.getElementById('message').innerText=
+ 'لەسەر نەخشە کلیک بکە بۆ دیاریکردنی شوێنی ئۆتۆمبێل.';
 }
 
+map.on('click',e=>{
+ if(choosingCar){
+  setCar(e.lngLat);
+  choosingCar=false;
+ }
+});
 
-/* =========================
-   DOWNLOAD
-========================= */
-
-function download(
-  blob,
-  name
-){
-
-  const url =
-    URL.createObjectURL(
-      blob
-    );
-
-
-  const a =
-    document.createElement(
-      "a"
-    );
-
-
-  a.href = url;
-
-  a.download = name;
-
-
-  document.body.appendChild(a);
-
-  a.click();
-
-  a.remove();
-
-
-  setTimeout(
-    ()=>{
-      URL.revokeObjectURL(url);
-    },
-    1000
-  );
-
+function myLocation(){
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const p={lng:pos.coords.longitude,lat:pos.coords.latitude};
+  setCar(p);
+  map.flyTo({center:[p.lng,p.lat],zoom:17,pitch:65,duration:1500});
+ },()=>{
+  document.getElementById('message').innerText=
+  'نەتوانرا شوێنەکەت بدۆزرێتەوە. مۆڵەتی GPS پێویستە.';
+ },{enableHighAccuracy:true,timeout:15000});
 }
 
+async function makeRoute(){
+ if(!startPoint){
+  document.getElementById('message').innerText=
+  'سەرەتا شوێنی ئۆتۆمبێل دیاری بکە.';
+  return;
+ }
 
-/* =========================
-   DOWNLOAD ALL
-========================= */
+ const destination=document.getElementById('destination').value.trim();
+ if(!destination){
+  document.getElementById('message').innerText=
+  'ناوی شوێنی مەبەست بنووسە.';
+  return;
+ }
 
-downloadAll.onclick =
-async function(){
+ document.getElementById('message').innerText='گەڕان بۆ شوێنی مەبەست...';
 
-  for(
-    const item of finished
-  ){
+ try{
+  const url='https://api.mapbox.com/geocoding/v5/mapbox.places/'+
+  encodeURIComponent(destination)+
+  '.json?access_token='+mapboxgl.accessToken+'&limit=1&country=IQ';
 
-    download(
-      item.blob,
-      item.name
-    );
+  const geo=await (await fetch(url)).json();
+  if(!geo.features.length)throw new Error('شوێن نەدۆزرایەوە');
 
+  const end=geo.features[0].center;
 
-    await new Promise(
-      r=>setTimeout(r,600)
-    );
+  const routeURL='https://router.project-osrm.org/route/v1/driving/'+
+  startPoint.join(',')+';'+end.join(',')+
+  '?overview=full&geometries=geojson';
 
+  const data=await (await fetch(routeURL)).json();
+  if(!data.routes.length)throw new Error('ڕێگا نەدۆزرایەوە');
+
+  const r=data.routes[0];
+  document.getElementById('distance').innerText=(r.distance/1000).toFixed(1);
+  document.getElementById('duration').innerText=Math.round(r.duration/60)+' خولەک';
+
+  const feature={type:'Feature',properties:{},geometry:r.geometry};
+
+  if(map.getSource('route')){
+   map.getSource('route').setData(feature);
+  }else{
+   map.addSource('route',{type:'geojson',data:feature});
+   map.addLayer({
+    id:'route-line',type:'line',source:'route',
+    layout:{'line-join':'round','line-cap':'round'},
+    paint:{'line-color':'#10c987','line-width':7,'line-opacity':0.95}
+   });
   }
 
+  const bounds=new mapboxgl.LngLatBounds();
+  bounds.extend(startPoint);
+  bounds.extend(end);
+  map.fitBounds(bounds,{padding:100,pitch:55,duration:1400});
 
-  status.textContent =
-    "هەموو وێنەکان دابەزێنرا ✅";
+  document.getElementById('message').innerText=
+  'ڕێگای گەشت ئامادەیە. کاتی گەشت خەمڵێنراوە و هاتوچۆی ڕاستەوخۆ نییە.';
 
-};
+ }catch(e){
+  document.getElementById('message').innerText='هەڵە: '+e.message;
+ }
+}
 
+function clearRoute(){
+ if(map.getLayer('route-line'))map.removeLayer('route-line');
+ if(map.getSource('route'))map.removeSource('route');
+ document.getElementById('distance').innerText='--';
+ document.getElementById('duration').innerText='--';
+ document.getElementById('message').innerText='ڕێگا پاککرایەوە.';
+}
 </script>
-
 </body>
 </html>
