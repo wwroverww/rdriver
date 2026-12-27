@@ -1,7 +1,9 @@
 <!doctype html><html lang="ckb" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>نەخشەی هەولێر 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="نەخشە"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon.png">
+<title>نەخشەی هەولێر 3D</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <style>
 html,body,#map{margin:0;height:100%;font-family:system-ui,sans-serif}
 .p{position:fixed;z-index:2;background:#1b1d20;color:#fff;border-radius:18px;box-shadow:0 4px 18px #0006}
@@ -20,19 +22,33 @@ button:focus-visible,input:focus-visible{outline:3px solid #2a8bf2}
 [hidden]{display:none!important}
 .me{width:46px;height:46px}
 #side button{height:46px;font-size:14px;width:64px}#find{font-size:14px}
-#go{left:10px;right:10px;max-width:420px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px}#go button{font-size:15px;padding:0 12px;background:#33363b}#go button.on{background:#555b66;outline:2px solid #fff}#go #start{flex:1;background:#2a8bf2;font-weight:700}#side{gap:8px}
+#go{left:10px;right:10px;max-width:420px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px}#go button{font-size:15px;padding:0 12px;background:#33363b}#go button.on{background:#555b66;outline:2px solid #fff}#go #start{flex:1;background:#2a8bf2;font-weight:700}#side{gap:6px}#side button{height:42px}
+#gate{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:20px;background:radial-gradient(circle at 20% 0,#7a0f12cc,#050505ee 65%)}
+#gate h1{margin:0;font-weight:300;min-height:1.3em}#gate .g{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;max-width:360px}#gate .g button{width:96px;height:96px;border-radius:50%;font-size:15px;background:#2a0d0f;border:2px solid #f2c45a}#gate input{font-size:24px;text-align:center;width:180px;padding:10px;border-radius:12px;border:0}
+#gate.white{background:#fff;color:#111}#gate.white .g button{background:#fff;color:#111;border:2px solid #b3141b}
+#gate.ps{background:radial-gradient(circle at 12% 0,#4a4038 0,transparent 40%),radial-gradient(circle at 100% 85%,#3a0d10 0,transparent 45%),#050506}
+#gate .brand,#gate .clock{position:absolute;top:calc(14px + env(safe-area-inset-top));font-weight:700;font-size:14px}#gate .brand{left:16px}#gate .clock{right:16px}
+#gate .row{display:flex;direction:ltr;align-items:center;justify-content:center;gap:12px;width:100%}
+#gate .acc{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;width:auto;height:auto;min-width:0;padding:0;opacity:.45;font-size:15px;transition:.25s}
+#gate .acc i{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#1d0b0d;border:2px solid #333}
+#gate .acc.on{opacity:1;font-size:19px}#gate .acc.on i{width:112px;height:112px;border:4px solid transparent;background:radial-gradient(#3a2c12,#14100a) padding-box,linear-gradient(135deg,#fff3c4,#f2c45a,#e0603c) border-box;box-shadow:0 0 34px #f2c45a66}
+#gate .acc small{color:#f2c45a;letter-spacing:3px;visibility:hidden}#gate .acc.on small{visibility:visible}
+#gate .arrow{min-width:36px;width:36px;height:36px;border-radius:50%;border:1px solid #444;padding:0}
+#gate .dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#f2c45a;box-shadow:0 0 8px #f2c45a;z-index:-1;animation:float 6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-30px);opacity:.2}}
+#panel{position:fixed;inset:60px 10px 20px;z-index:12;overflow:auto;padding:14px;line-height:1.8}#panel button{font-size:15px;padding:0 14px;margin:4px;background:#2a8bf2}
 #speed.over{background:#c62828}#limit{display:inline-block;margin-top:4px;background:#fff;color:#000;border:4px solid #d32f2f;border-radius:50%;width:34px;line-height:34px;font-weight:700}
 #alert{top:38%;left:16px;right:80px;background:#c62828;padding:12px;text-align:center;font-weight:700}
-</style></head><body><div id="map" dir="ltr"></div><div id="red" hidden style="position:fixed;inset:0;z-index:1;pointer-events:none;background:#f0000033;box-shadow:inset 0 0 90px #f00a"></div><div id="warn" style="position:fixed;z-index:9;top:40%;left:16px;right:16px;background:#fff;color:#000;padding:16px;border-radius:12px;text-align:center">نەخشەکە بار نەبووە. ئەم فایلە لە Safari یان Chrome بکەرەوە و ئینتەرنێت هەبێت.</div>
+</style></head><body><div id="map" dir="ltr"></div><div id="red" hidden style="position:fixed;inset:0;z-index:1;pointer-events:none;background:#f0000033;box-shadow:inset 0 0 90px #f00a"></div><canvas id="sky" hidden style="position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas><div class="p" id="card" hidden style="left:12px;right:84px;max-width:380px;top:190px;padding:14px;z-index:4;line-height:1.7"></div><div class="p" id="flood" hidden style="left:12px;right:84px;max-width:380px;top:190px;padding:14px;z-index:5;background:#b3261e"></div><div id="gate" dir="rtl"></div><div class="p" id="panel" hidden></div><div id="warn" style="position:fixed;z-index:9;top:40%;left:16px;right:16px;background:#fff;color:#000;padding:16px;border-radius:12px;text-align:center">نەخشەکە بار نەبووە. ئەم فایلە لە Safari یان Chrome بکەرەوە و ئینتەرنێت هەبێت.</div>
 <div class="p" id="turn"><b id="dist">هەولێر</b><div id="next">کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن</div></div>
 <div class="p" id="speed"><b id="kmh">0</b>کم/کاتژمێر<br><span id="limit">—</span></div>
-<div id="side"><button id="theme" aria-label="تاریک یان ڕووناک">تاریک</button><button id="tilt" aria-label="دووڕەهەندی یان سێڕەهەندی">3D</button><button id="gps" aria-label="شوێنی من">شوێنم</button><button id="add">+ کامێرا</button></div>
-<div class="p" id="street" hidden></div><div class="p" id="alert" hidden></div><div class="p" id="go" hidden><button id="car">ئۆتۆمبێل</button><button id="foot">پیادە</button><button id="start">دەست پێ بکە</button></div>
+<div id="side"><button id="theme" aria-label="تاریک یان ڕووناک">تاریک</button><button id="tilt" aria-label="دووڕەهەندی یان سێڕەهەندی">3D</button><button id="gps" aria-label="شوێنی من">شوێنم</button><button id="add">+ کامێرا</button><button id="wx">کەشوهەوا</button><button id="dash" hidden>داتا</button><button id="out">دەرچوون</button></div>
+<div class="p" id="street" hidden></div><div class="p" id="alert" hidden></div><div class="p" id="go" hidden><button id="car">ئۆتۆمبێل</button><button id="foot">پیادە</button><button id="alt">ڕێگای تر</button><button id="start">دەست پێ بکە</button></div>
 <div class="p" id="search" hidden><input id="q" placeholder="بۆ کوێ؟ (Enter دابگرە)"><div id="res"></div></div>
 <div class="p" id="bar"><button id="find" aria-label="گەڕان">گەڕان</button><div id="info"><b id="eta">نەخشەی هەولێر</b><span id="sum">شوێنێک هەڵبژێرە</span></div><button id="stop" aria-label="لابردنی ڕێگا">✕</button></div>
 <script>
 const $=id=>document.getElementById(id);
-let mode=0,follow=true,fixed=false,acc=0,me=[44.0092,36.1850],route=null,steps=[],cum=[],dest=null,timer=null,watch=null,pin=null;
+let nav=false,hd=0,back=0,mode=0,follow=true,fixed=false,acc=0,me=[44.0092,36.1850],route=null,steps=[],cum=[],dest=null,timer=null,watch=null,pin=null;
 maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true);
 const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}});
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
@@ -43,6 +59,57 @@ try{mine=JSON.parse(localStorage.getItem('mycams'))||[]}catch(e){}
 const allCams=()=>cams.concat(mine);
 function camData(){return {type:'FeatureCollection',features:allCams().map(x=>({type:'Feature',properties:{v:x.v?String(x.v):''},geometry:{type:'Point',coordinates:x.c}}))}}
 function saveMine(){try{localStorage.setItem('mycams',JSON.stringify(mine))}catch(e){}map.getSource('k').setData(camData())}
+// سەیارەی 3D (three.js)
+function shell(draw,width,bevel,taper,mat){
+ const sh=new THREE.Shape();draw(sh);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:width,bevelThickness:bevel,bevelSize:bevel*.6,bevelSegments:5,curveSegments:24});
+ const a=g.attributes.position;
+ for(let i=0;i<a.count;i++){const u=a.getX(i),v=a.getY(i),d=a.getZ(i)-width/2;a.setXYZ(i,d*taper(u,v),u,v)}
+ g.computeVertexNormals();return new THREE.Mesh(g,mat);
+}
+function buildCar(){
+ const M=(c,r,m=.1,o=1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:THREE.DoubleSide,transparent:o<1,opacity:o});
+ const white=M(0xf2f4f7,.35,.15),glass=M(0x1b2430,.08,.6),black=M(0x111317,.7),silver=M(0xc9ced6,.3,.7),red=M(0xd32f2f,.4);
+ const car=new THREE.Group(),nose=u=>1-Math.pow(Math.max(0,Math.abs(u)-.25)/.25,2)*.3;
+ const add=(mesh,x,y,z)=>{mesh.position.set(x,y,z);car.add(mesh);return mesh};
+ car.add(shell(h=>{h.moveTo(-.46,.06);h.quadraticCurveTo(-.51,.1,-.49,.19);h.quadraticCurveTo(-.45,.245,-.3,.235);h.lineTo(.18,.22);h.quadraticCurveTo(.46,.19,.49,.12);h.quadraticCurveTo(.5,.06,.44,.055);h.closePath()},.32,.045,nose,white));
+ const roof=(u,v)=>1-Math.max(0,v-.22)*1.9;
+ car.add(shell(h=>{h.moveTo(-.38,.22);h.quadraticCurveTo(-.2,.355,-.03,.36);h.quadraticCurveTo(.09,.36,.25,.22);h.closePath()},.31,.02,roof,glass));
+ car.add(shell(h=>{h.moveTo(-.24,.322);h.quadraticCurveTo(-.05,.39,.09,.335);h.quadraticCurveTo(-.05,.362,-.24,.322)},.27,.014,roof,white));
+ const ball=new THREE.SphereGeometry(1,20,14),cyl=(r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,32);g.rotateZ(Math.PI/2);return g};
+ for(const x of [-1,1]){
+  for(const y of [-.3,.31]){add(new THREE.Mesh(cyl(.085,.07),black),x*.18,y,.085);add(new THREE.Mesh(cyl(.056,.074),silver),x*.182,y,.085)}
+  add(new THREE.Mesh(ball,white),x*.222,.14,.245).scale.set(.038,.024,.017);
+  add(new THREE.Mesh(ball,glass),x*.11,.466,.155).scale.set(.042,.038,.012);
+  add(new THREE.Mesh(ball,red),x*.12,-.49,.185).scale.set(.05,.014,.016);
+ }
+ const sh=add(new THREE.Mesh(new THREE.CircleGeometry(1,48),M(0x000000,1,0,.22)),.02,-.01,.003);sh.scale.set(.29,.57,1);
+ return car;
+}
+const carLayer={id:'car3d',type:'custom',renderingMode:'3d',
+ onAdd(mp,gl){
+  this.camera=new THREE.Camera();this.scene=new THREE.Scene();this.scene.add(buildCar());
+  this.scene.add(new THREE.HemisphereLight(0xffffff,0x8892a6,.85));
+  const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(-1,-1,2);this.scene.add(sun);
+  this.renderer=new THREE.WebGLRenderer({canvas:mp.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;
+ },
+ render(gl,matrix){
+  if(!nav||by!=='car')return;
+  const c=maplibregl.MercatorCoordinate.fromLngLat(me,0),metres=95*78271.5*Math.cos(me[1]*Math.PI/180)/2**map.getZoom(),k=metres*c.meterInMercatorCoordinateUnits();
+  const model=new THREE.Matrix4().makeTranslation(c.x,c.y,c.z).scale(new THREE.Vector3(k,-k,k)).multiply(new THREE.Matrix4().makeRotationZ(-hd*Math.PI/180));
+  this.camera.projectionMatrix=new THREE.Matrix4().fromArray(matrix).multiply(model);
+  this.renderer.resetState();this.renderer.clearDepth();this.renderer.render(this.scene,this.camera);
+ }};
+function drawCar(){
+ if(nav&&by==='car'&&window.THREE&&!map.getLayer('car3d'))try{map.addLayer(carLayer)}catch(e){}
+ map.triggerRepaint();
+}
+function setNav(v){
+ if(v===nav)return;nav=v;
+ if(v){back=mode;if(mode===0)mode=1}else mode=back;
+ $('theme').textContent=['تاریک','ڕووناک','مانگی'][mode];
+ arrow.getElement().style.display=v&&by==='car'&&window.THREE?'none':'';map.setStyle(style());drawCar();
+}
 function style(){
  const sat=mode===2,c=mode!==1?{bg:'#303b56',green:'#2f5148',water:'#1f5075',road:'#7f8fb4',main:'#a8b9e0',b:'#54474d',t:'#dfe4f0',h:'#1c2233'}
 
@@ -52,6 +119,7 @@ function style(){
  const w=(a,b)=>['interpolate',['exponential',1.5],['zoom'],12,a,18,b];
  const major=['match',['get','class'],['motorway','trunk','primary','secondary'],true,false];
  if(sat){c.t='#ffffff';c.h='#000000'}
+ if(nav&&mode===1)Object.assign(c,{bg:'#e6ebf4',green:'#cfe6d6',water:'#bcd8f4',road:'#8d97ad',main:'#2c3550',b:'#ffffff'});
  const st={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
  sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:line(route||[])},k:{type:'geojson',data:camData()}},
  layers:[{id:'bg',type:'background',paint:{'background-color':c.bg}},
@@ -73,17 +141,21 @@ function style(){
   st.layers.splice(1,0,{id:'sat',type:'raster',source:'s'});
   st.layers.find(l=>l.id==='b3d').paint['fill-extrusion-opacity']=.35;
  }
+ if(nav){const at=st.layers.findIndex(l=>l.id==='main'),opt={filter:['match',['get','class'],['motorway','trunk','primary','secondary'],true,false]};
+  if(at>=0){st.layers.splice(at,0,L('edge','line','transportation',{'line-color':'#ffffff','line-width':w(3.5,36)},opt));
+   st.layers.splice(at+2,0,L('lane','line','transportation',{'line-color':'#ffffff','line-width':1.5,'line-dasharray':[8,8]},{...opt,minzoom:15}))}}
  return st;
 }
 const map=new maplibregl.Map({container:'map',style:style(),center:me,zoom:15.6,pitch:62,bearing:-15,maxPitch:75,antialias:true});
 map.once('styledata',()=>$('warn').hidden=true);
 const el=document.createElement('div');el.className='me';
 el.innerHTML='<svg viewBox="0 0 46 46"><path d="M23 4L40 39 23 31 6 39Z" fill="#2a8bf2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>';
+map.on('styledata',()=>{if(nav)drawCar()});
 const arrow=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(me).addTo(map);
 const m=(a,b)=>new maplibregl.LngLat(...a).distanceTo(new maplibregl.LngLat(...b));
 const km=d=>d<1000?Math.round(d)+' م':(d/1000).toFixed(1)+' کم';
 function turnIcon(s){const d=s.maneuver.modifier||'';return s.maneuver.type==='arrive'?'●':d.includes('left')?'↰':d.includes('right')?'↱':d==='uturn'?'↶':'↑'}
-let started=false,by='car',busy=false;
+let started=false,by='car',busy=false,alt=0;
 function update(){
  if(!route)return;
  let i=0,best=1e9;route.forEach((p,k)=>{const d=m(p,me);if(d<best){best=d;i=k}});
@@ -96,35 +168,36 @@ function update(){
  $('eta').textContent=Math.ceil(sec/60)+' خولەک';
  $('sum').textContent=km(left)+'، گەیشتن '+new Date(Date.now()+sec*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  map.getSource('r')?.setData(line(route.slice(i)));
- if(started&&m(me,dest.to)<25){started=false;$('dist').textContent='گەیشتیت';$('next').textContent='';$('go').hidden=true}
+ if(started&&m(me,dest.to)<25){started=false;setNav(false);$('dist').textContent='گەیشتیت';$('next').textContent='';$('go').hidden=true}
 }
 async function go(to,again){
  busy=true;$('sum').textContent='ڕێگا دەدۆزرێتەوە...';
  try{
-  const j=await(await fetch(`https://routing.openstreetmap.de/routed-${by}/route/v1/driving/${me};${to}?overview=full&geometries=geojson&steps=true`)).json();
-  const x=j.routes[0];route=x.geometry.coordinates;steps=x.legs[0].steps;dest={time:x.duration,to};
+  const j=await(await fetch(`https://routing.openstreetmap.de/routed-${by}/route/v1/driving/${me};${to}?overview=full&geometries=geojson&steps=true&alternatives=true`)).json();
+  alt=again?0:alt%j.routes.length;const x=j.routes[alt];$('alt').hidden=j.routes.length<2;route=x.geometry.coordinates;steps=x.legs[0].steps;dest={time:x.duration,to};
   cum=[0];for(let i=1;i<route.length;i++)cum.push(cum[i-1]+m(route[i-1],route[i]));
   pin?.remove();pin=new maplibregl.Marker({color:'#e5484d'}).setLngLat(to).addTo(map);
   if(!again){started=false;follow=false;
    const b=route.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(route[0],route[0]));
    map.fitBounds(b,{padding:{top:170,bottom:200,left:40,right:90},pitch:0,bearing:0})}
-  $('go').hidden=false;$('start').textContent=started?'وەستان':'دەست پێ بکە';update();
+  $('go').hidden=false;if(!again)routeRain();$('start').textContent=started?'وەستان':'دەست پێ بکە';update();
  }catch(e){$('sum').textContent='ڕێگا نەدۆزرایەوە. ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.'}
  setTimeout(()=>busy=false,8000);
 }
-function mode_(v){by=v;$('car').className=v==='car'?'on':'';$('foot').className=v==='foot'?'on':'';if(dest&&route){started=false;go(dest.to)}}
+function mode_(v){if(started){started=false;setNav(false)}by=v;$('car').className=v==='car'?'on':'';$('foot').className=v==='foot'?'on':'';if(dest&&route){started=false;go(dest.to)}}
+$('alt').onclick=async()=>{if(!dest)return;alt++;started=false;setNav(false);await go(dest.to)};
 $('car').onclick=()=>mode_('car');$('foot').onclick=()=>mode_('foot');mode_('car');
 $('start').onclick=async()=>{
- if(started){started=false;$('start').textContent='دەست پێ بکە';return}
+ if(started){started=false;setNav(false);$('start').textContent='دەست پێ بکە';return}
  if(!fixed){locate();$('sum').textContent='سەرەتا ڕێگە بە Location بدە';return}
- await go(dest.to,true);started=true;follow=true;$('start').textContent='وەستان';
- map.easeTo({center:me,zoom:17,pitch:62});update();
+ await go(dest.to,true);started=true;follow=true;$('start').textContent='وەستان';setNav(true);
+  map.easeTo({center:me,zoom:18,pitch:68});update();
 };
 function move(p,kmh){
- const b=Math.atan2((p[0]-me[0])*Math.cos(p[1]*Math.PI/180),p[1]-me[1])*180/Math.PI,turned=m(me,p)>1;
- me=p;arrow.setLngLat(p);if(turned)arrow.setRotation(b);
+ const b=Math.atan2((p[0]-me[0])*Math.cos(p[1]*Math.PI/180),p[1]-me[1])*180/Math.PI,turned=m(me,p)>3;
+ me=p;arrow.setLngLat(p);if(turned){arrow.setRotation(b);hd=b}drawCar();
  $('kmh').textContent=Math.round(kmh);
- if(follow)map.easeTo({center:p,bearing:turned?b:map.getBearing(),zoom:started?17:map.getZoom(),padding:{top:started?innerHeight*.35:0},duration:900,easing:t=>t});update();
+ if(follow)map.easeTo({center:p,bearing:turned?b:map.getBearing(),zoom:started?18:map.getZoom(),padding:{top:started?innerHeight*.35:0},duration:900,easing:t=>t});update();
 }
 // metrî şeqam : xêrayî (km/h) - lera bîgore
 const LIMIT={30:30,40:40,60:60,100:80,120:80,150:80};
@@ -183,14 +256,21 @@ function locate(){
   if(!fixed){fixed=true;me=p;arrow.setLngLat(p);map.jumpTo({center:p,zoom:17})}
   move(p,(g.coords.speed||0)*3.6);
   if(!route)$('sum').textContent='وردی شوێن: '+acc+' م';
- },()=>{navigator.geolocation.clearWatch(watch);watch=null;$('sum').textContent='ڕێگە بە Location بدە و دووبارە «شوێنم» دابگرە'},{enableHighAccuracy:true,maximumAge:0});
+ },e=>{
+  if(e.code===1){navigator.geolocation.clearWatch(watch);watch=null;$('sum').textContent='Location ڕەتکرایەوە (1). لە Settings ڕێگەی پێ بدە'}
+  else $('sum').textContent='شوێن نەدۆزرایەوە ('+e.code+'). بچۆ شوێنێکی کراوە'},{enableHighAccuracy:true,maximumAge:0});
 }
 $('gps').onclick=()=>locate();
+// کە دەگەڕێیتەوە ناو ئەپەکە، GPS دووبارە دەست پێ دەکاتەوە
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||watch===null)return;
+ navigator.geolocation.clearWatch(watch);watch=null;const f=follow;locate();follow=f;
+});
 map.on('dragstart',()=>follow=false);
 map.once('styledata',locate);
 $('theme').onclick=()=>{mode=(mode+1)%3;map.setStyle(style());$('theme').textContent=['تاریک','ڕووناک','مانگی'][mode]};
 $('tilt').onclick=()=>{const flat=map.getPitch()>20;map.easeTo({pitch:flat?0:62});$('tilt').textContent=flat?'2D':'3D'};
-$('stop').onclick=()=>{started=false;dest=null;$('go').hidden=true;route=null;pin?.remove();map.getSource('r').setData(line([]));$('street').hidden=true;
+$('stop').onclick=()=>{started=false;setNav(false);dest=null;$('go').hidden=true;route=null;pin?.remove();map.getSource('r').setData(line([]));$('street').hidden=true;
  $('dist').textContent='هەولێر';$('next').textContent='کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن';$('eta').textContent='نەخشەی هەولێر';$('sum').textContent='شوێنێک هەڵبژێرە'};
 $('add').onclick=()=>{adding=!adding;$('add').textContent=adding?'کرتە بکە':'+ کامێرا'};
 map.on('click',e=>{$('search').hidden=true;
@@ -198,7 +278,7 @@ map.on('click',e=>{$('search').hidden=true;
  if(adding){const v=prompt('خێرایی کامێرا (کم/کاتژمێر)','60');if(v!==null){mine.push({c:p,v:parseInt(v)||0});saveMine()}adding=false;$('add').textContent='+ کامێرا';return}
  const i=mine.findIndex(x=>{const q=map.project(x.c);return Math.hypot(q.x-e.point.x,q.y-e.point.y)<18});
  if(i>=0){if(confirm('ئەم کامێرایە بسڕدرێتەوە؟')){mine.splice(i,1);saveMine()}return}
- go(e.lngLat.toArray())});
+ pick(e.lngLat.toArray())});
 $('find').onclick=()=>{$('search').hidden=!$('search').hidden;if(!$('search').hidden)$('q').focus()};
 $('q').onkeydown=async e=>{
  if(e.key!=='Enter'||!$('q').value.trim())return;$('res').textContent='...';
@@ -206,7 +286,196 @@ $('q').onkeydown=async e=>{
   const a=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox=43.85,36.32,44.18,36.06&q='+encodeURIComponent($('q').value))).json();
   $('res').textContent=a.length?'':'هیچ نەدۆزرایەوە. ناوێکی تر تاقی بکەرەوە.';
   a.forEach(x=>{const b=document.createElement('button');b.textContent=x.display_name.split(',').slice(0,3).join(',');
-   b.onclick=()=>{$('search').hidden=true;go([+x.lon,+x.lat])};$('res').append(b)});
+   b.onclick=()=>{$('search').hidden=true;pick([+x.lon,+x.lat])};$('res').append(b)});
  }catch(err){$('res').textContent='گەڕان سەرکەوتوو نەبوو'}
 };
+
+// باران و بەفر بەپێی کەشوهەوای ئێستا
+const sky=$('sky'),sx=sky.getContext('2d');let skyKey='',drops=[],kind='',anim=null,prev=0;
+function weather(k,strength){
+ const key=k+strength+innerWidth+'x'+innerHeight;if(key===skyKey)return;skyKey=key;
+ kind=k;sky.hidden=!k;cancelAnimationFrame(anim);if(!k)return;
+ sky.width=innerWidth;sky.height=innerHeight;
+ const n=Math.round((k==='snow'?90:110)*strength);
+ drops=Array.from({length:n},()=>({x:Math.random()*sky.width,y:Math.random()*sky.height,z:.5+Math.random()*.5}));
+ anim=requestAnimationFrame(fall);
+}
+function fall(t){
+ anim=requestAnimationFrame(fall);if(t-prev<33)return;prev=t;
+ sx.clearRect(0,0,sky.width,sky.height);
+ const snow=kind==='snow';sx.strokeStyle=nav||mode===1?'#4a78b8aa':'#cfe0ffaa';sx.fillStyle='#fffffff0';sx.lineWidth=1.5;
+ sx.shadowColor='#0007';sx.shadowBlur=snow?3:0;
+ for(const d of drops){
+  if(snow){d.y+=2.5*d.z;d.x+=Math.sin((t/700)+d.z*20)*.8;sx.beginPath();sx.arc(d.x,d.y,3.2*d.z,0,7);sx.fill()}
+  else{d.y+=26*d.z;d.x-=4*d.z;sx.beginPath();sx.moveTo(d.x,d.y);sx.lineTo(d.x+3*d.z,d.y-18*d.z);sx.stroke()}
+  if(d.y>sky.height||d.x<0){d.y=-20;d.x=Math.random()*(sky.width+60)}
+ }
+}
+async function checkWeather(){
+ const test=location.hash.slice(1);
+ if(test==='rain'||test==='snow')return weather(test,1.5);
+ try{
+  const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${me[1]}&longitude=${me[0]}&current=weather_code,precipitation,snowfall`)).json();
+  const c=j.current,code=c.weather_code;
+  const k=c.snowfall>0||(code>=71&&code<=77)||code===85||code===86?'snow':c.precipitation>0||(code>=51&&code<=67)||(code>=80&&code<=99)?'rain':'';
+  weather(k,Math.min(2.5,.6+c.precipitation/2));
+ }catch(e){}
+}
+checkWeather();setInterval(()=>{if(!document.hidden)checkWeather()},60000);
+addEventListener('hashchange',checkWeather);addEventListener('resize',checkWeather);
+
+// پێشبینیی 24 کاتژمێر
+const hm=t=>new Date(t*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const sayCode=c=>c===0?'ساماڵ':c<=3?'هەور':c<=48?'تەم':(c>=71&&c<=77)||c===85||c===86?'بەفر':c>=95?'بروسکە و باران':'باران';
+let hideTimer=null;
+async function forecast(){
+ const card=$('card');card.hidden=false;card.textContent='کەشوهەوا بار دەبێت...';clearTimeout(hideTimer);
+ try{
+  const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${me[1]}&longitude=${me[0]}&current=temperature_2m,weather_code&hourly=precipitation,snowfall&forecast_hours=25&timeformat=unixtime`)).json();
+  const h=j.hourly,now=Date.now()/1000,list=[];let cur=null;
+  h.time.forEach((t,i)=>{
+   const wet=h.precipitation[i]>=.1&&t>now;
+   if(!wet){cur=null;return}
+   if(!cur){cur={from:t-3600,to:t,snow:false};list.push(cur)}
+   cur.to=t;if(h.snowfall[i]>0)cur.snow=true;
+  });
+  const lines=[`ئێستا: ${Math.round(j.current.temperature_2m)}°، ${sayCode(j.current.weather_code)}`];
+  if(!list.length)lines.push('لە 24 کاتژمێری داهاتوودا باران و بەفر پێشبینی ناکرێت.');
+  for(const x of list.slice(0,4)){
+   const wait=Math.round((x.from-now)/3600),len=Math.round((x.to-x.from)/3600),name=x.snow?'بەفر':'باران';
+   lines.push(`${name}: ${wait<1?'لە کەمتر لە کاتژمێرێکدا':'دوای '+wait+' کاتژمێر'}، لە ${hm(x.from)} تا ${hm(x.to)} (${len} کاتژمێر)`);
+  }
+  card.textContent='';
+  for(const l of lines){const d=document.createElement('div');d.textContent=l;card.append(d)}
+ }catch(e){card.textContent='کەشوهەوا بار نەبوو. ئینتەرنێت بپشکنە.'}
+ hideTimer=setTimeout(()=>card.hidden=true,12000);
+}
+$('wx').onclick=()=>{if($('card').hidden)forecast();else $('card').hidden=true};
+$('card').onclick=()=>$('card').hidden=true;
+
+// ئاگاداریی بارانی بەهێز لەسەر ڕێگاکە
+async function routeRain(){
+ if(!route)return;
+ const pts=[route[0],route[route.length>>1],route[route.length-1]];
+ try{
+  const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(x=>x[1])}&longitude=${pts.map(x=>x[0])}&current=precipitation&hourly=precipitation&forecast_hours=2`)).json();
+  const max=Math.max(...[].concat(j).map(x=>Math.max(x.current.precipitation*4,...x.hourly.precipitation)));
+  if(max<4)return;
+  $('flood').textContent='بارانی بەهێز لەسەر ڕێگاکەت هەیە یان پێشبینی دەکرێت. ئەگەری لافاو هەیە، بەتایبەت لە ژێر پردەکان. ئەگەر ئاو لەسەر ڕێگا بوو، مەچۆ ناوی.';
+  $('flood').hidden=false;setTimeout(()=>$('flood').hidden=true,12000);
+ }catch(e){}
+}
+setInterval(()=>{if(started&&!document.hidden)routeRain()},300000);
+
+// ===== ērest grocery: هەژمارەکان (کاتی، تا Supabase) =====
+var role=null,lock=null;
+const USERS={admin:['بەڕێوەبەر'],karox:['شۆفێر Karox','1122'],yousf:['شۆفێر Yousf','1231'],all:['شۆفێر All','1234'],casher:['کاشێر','7890']};
+const CHANGE_PIN='1111',isDriver=x=>['karox','yousf','all'].includes(x);
+const get=()=>{const d=load('er',{});d.orders=d.orders||[];d.users=d.users||{};d.log=d.log||[];return d};
+const put=d=>save('er',d);
+const el_=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
+function screen_(title,...kids){const g=$('gate');g.className=title==='ērest grocery'?'white':'ps';g.hidden=false;g.textContent='';const h=el_('h1','');g.append(h,...kids,el_('small','by rover / paiwast'));
+ let i=0;const t=setInterval(()=>{h.textContent=title.slice(0,++i);if(i>=title.length)clearInterval(t)},60)}
+function group(...b){const d=el_('div','');d.className='g';d.append(...b);return d}
+function start_(){role=null;screen_('ērest grocery',el_('div','نەخشەی هەولێر. تۆ میوانیت یان کارمەند؟'),group(el_('button','میوان',()=>enter('guest')),el_('button','کارمەند',accounts)))}
+const icon=d=>`<svg width="44%" height="44%" viewBox="0 0 24 24" fill="none" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const KINDS=[['driver','Driver','M4 16v-3l2-6h12l2 6v3H4zM4 13h16M7 16v2M17 16v2'],
+ ['casher','Casher','M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],
+ ['admin','Admin','M12 3l8 3v5c0 5-3.5 8.500-8 10-4.500-1.500-8-5-8-10V6zM8.500 12l2.500 2.500 4.500-5']];
+let sel=1;
+function accounts(){
+ const row=el_('div','');row.className='row';
+ const move_=n=>{sel=(sel+n+3)%3;draw()};
+ function draw(){
+  row.textContent='';
+  const arrow=(t,n)=>{const b=el_('button',t,()=>move_(n));b.className='arrow';return b};
+  row.append(arrow('‹',-1));
+  KINDS.forEach(([k,name,path],i)=>{const b=el_('button','',()=>{if(i===sel)ask(k);else{sel=i;draw()}});b.className='acc'+(i===sel?' on':'');
+   b.innerHTML=`<i>${icon(path)}</i><b>${name}</b><small>SELECT</small>`;row.append(b)});
+  row.append(arrow('›',1));
+ }
+ draw();
+ screen_('Welcome Back to ērest',el_('div','کێ دێتە ژوورەوە؟ هەژمارەکەت هەڵبژێرە'),row,el_('button','گەڕانەوە',start_));
+ const g=$('gate'),brand=el_('div','ērest grocery'),clock=el_('div',time(Date.now()));brand.className='brand';clock.className='clock';g.append(brand,clock);
+ for(let i=0;i<16;i++){const d=el_('span','');d.className='dot';d.style.cssText=`left:${Math.random()*100}%;top:${55+Math.random()*42}%;animation-delay:-${Math.random()*6}s`;g.append(d)}
+}
+function ask(k){
+ const i=document.createElement('input'),msg=el_('div','');i.type='password';i.inputMode='numeric';
+ const submit=()=>{const f=load('fail',{}),x=f[k]||{n:0,until:0};
+  if(Date.now()<x.until){msg.textContent='چاوەڕێ بکە '+Math.ceil((x.until-Date.now())/1000)+' چرکە';return}
+  const who=k==='admin'?(i.value==='9060'?'super':i.value==='9999'?'admin':null):k==='driver'?['karox','yousf','all'].find(x=>USERS[x][1]===i.value):(i.value===USERS[k][1]?k:null);
+  if(who){delete f[k];save('fail',f);return enter(who)}
+  x.n++;if(x.n>=4){x.n=0;x.until=Date.now()+60000}f[k]=x;save('fail',f);i.value='';msg.textContent=x.until>Date.now()?'4 جار هەڵە. 1 خولەک چاوەڕێ بکە':'وشەی نهێنی هەڵەیە'};
+ i.onkeydown=e=>{if(e.key==='Enter')submit()};
+ screen_(k==='driver'?'Driver':USERS[k][0],i,msg,group(el_('button','چوونەژوورەوە',submit),el_('button','گەڕانەوە',accounts)))
+}
+function enter(who){
+ role=who;const d=get();d.log.push({who,t:Date.now()});d.log=d.log.slice(-200);put(d);
+ $('gate').hidden=true;$('panel').hidden=true;
+ $('find').hidden=$('add').hidden=isDriver(who);$('add').hidden=!(who==='super'||who==='admin');
+ $('dash').hidden=!(who==='super'||who==='admin'||who==='casher');
+ locate();if(isDriver(who))keepAwake();tick();
+}
+function pick(p){
+ if(isDriver(role))return;
+ if(role!=='casher')return go(p);
+ const d=get(),on=['karox','yousf','all'].filter(k=>Date.now()-(d.users[k]?.t||0)<30000),box=$('panel');
+ box.hidden=false;box.textContent='';box.append(el_('div',on.length?'بۆ کام شۆفێر بنێردرێت؟':'هیچ شۆفێرێک ئۆنلاین نییە'));
+ on.forEach(k=>box.append(el_('button',USERS[k][0],()=>{
+  const n=get(),old=n.orders.find(o=>o.driver===k&&!o.back&&!o.cancel);
+  if(old){if(prompt('شۆفێر داواکاری هەیە. بۆ گۆڕینی شوێن وشەی نهێنی:')!==CHANGE_PIN)return;old.cancel=true}
+  n.orders.push({id:Date.now(),driver:k,to:p,out:0,ret:0,slow:{},waits:0,gap:0});put(n);box.hidden=true;$('sum').textContent='داواکاری نێردرا';
+ })));
+ box.append(el_('button','داخستن',()=>box.hidden=true));
+}
+const time=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
+let dmarks=[];
+function dash(){
+ const d=get(),box=$('panel');box.hidden=false;box.textContent='';box.append(el_('button','داخستن',()=>box.hidden=true));
+ for(const k of ['karox','yousf','all']){const u=d.users[k],on=u&&Date.now()-u.t<30000;
+  box.append(el_('div',`${USERS[k][0]}: ${on?'ئۆنلاین، '+u.v+' کم/ک':'ئۆفلاین'}`));}
+ for(const o of d.orders.slice(-15).reverse()){
+  const slow=Object.entries(o.slow).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>n+' '+c+'چ').join('، ');
+  box.append(el_('div',`— ${USERS[o.driver][0]}${o.cancel?' (هەڵوەشێنرایەوە)':''}: دەرچوون ${time(o.start)}، گەیشتن ${time(o.arrive)}، گەڕانەوە ${time(o.back)}، چوون ${km(o.out)}، هاتنەوە ${km(o.ret)}، وەستان ${o.waits}چ، لە دەرەوەی ئەپ ${o.gap}چ. خاوبوونەوە: ${slow||'—'}`));
+ }
+ if(role==='super')for(const l of d.log.slice(-20).reverse())box.append(el_('div',`${time(l.t)} چوونەژوورەوە: ${l.who}`));
+}
+function tick(){
+ if(!role)return;const d=get(),v=+$('kmh').textContent;
+ if(isDriver(role)){
+  if(fixed)d.users[role]={t:Date.now(),pos:me,v};
+  const o=d.orders.find(o=>o.driver===role&&!o.back&&!o.cancel);
+  if(!o){if(lock){lock=null;$('stop').onclick.base()}}
+  else{
+   if(lock!==o.id){lock=o.id;go(o.to)}
+   if(started&&!o.start){o.start=Date.now();o.shop=[...me];o.last=[...me]}
+   if(o.start&&fixed){const step=m(o.last,me);if(step>5){o[o.arrive?'ret':'out']+=step;o.last=[...me]}
+    if(v<3)o.waits+=2;if(v<10){const n=roadName().split(' / ')[0]||'ڕێگای بێناو';o.slow[n]=(o.slow[n]||0)+2}
+    if(!o.arrive&&m(me,o.to)<40)o.arrive=Date.now();
+    else if(o.arrive&&m(me,o.shop)<60)o.back=Date.now()}
+  }
+  put(d);
+ }
+ dmarks.forEach(x=>x.remove());dmarks=[];
+ if(['super','admin','casher'].includes(role))for(const [k,u] of Object.entries(d.users))if(Date.now()-u.t<30000){
+  const e=el_('div',USERS[k][0]);e.className='p';e.style.cssText='position:absolute;padding:4px 8px;background:#b3261e';
+  dmarks.push(new maplibregl.Marker({element:e}).setLngLat(u.pos).addTo(map))}
+}
+setInterval(tick,2000);
+const stopBase=$('stop').onclick;
+$('stop').onclick=()=>{if(isDriver(role)){if(prompt('وشەی نهێنی بۆ هەڵوەشاندنەوە:')!==CHANGE_PIN)return;const d=get();d.orders.forEach(o=>{if(o.id===lock)o.cancel=true});put(d);lock=null}stopBase()};
+$('stop').onclick.base=stopBase;
+$('dash').onclick=()=>{if($('panel').hidden)dash();else $('panel').hidden=true};
+$('out').onclick=()=>{const d=get();delete d.users[role];put(d);location.reload()};
+// شاشە نەکوژێتەوە، و ماوەی دەرچوون لە ئەپ تۆمار بکرێت
+const keepAwake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+let away=0;
+document.addEventListener('visibilitychange',()=>{
+ if(!isDriver(role))return;
+ if(document.hidden){away=Date.now();return}
+ keepAwake();if(!away)return;const sec=Math.round((Date.now()-away)/1000);away=0;
+ const d=get(),o=d.orders.find(o=>o.id===lock);if(o){o.gap+=sec;put(d)}
+ alert('ئاگاداربە: '+sec+' چرکە لە ئەپەکە دەرچوویت و شوێنەکەت تۆمار نەکرا.');
+});
+start_();
 </script></body></html>
