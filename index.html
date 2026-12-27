@@ -1,319 +1,192 @@
-
-<!DOCTYPE html>
-<html lang="ku" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>ROVER MAPS</title>
-
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.css" rel="stylesheet">
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.js"></script>
-
+<!doctype html><html lang="ckb" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>نەخشەی هەولێر 3D</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#101820;color:#fff}
-#map{position:absolute;inset:0}
-
-.header{
-position:absolute;top:15px;left:14px;right:14px;z-index:5;
-height:65px;padding:10px 16px;border-radius:17px;
-background:#101b28ed;border:1px solid #ffffff18;
-display:flex;align-items:center;justify-content:space-between;
-box-shadow:0 5px 25px #0005
-}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px;color:#42d99a}
-.subtitle{font-size:10px;color:#a9b7c3;margin-top:4px;letter-spacing:1px}
-.live{font-size:11px;color:#42d99a}
-.live:before{content:"";display:inline-block;width:7px;height:7px;
-border-radius:50%;background:#42d99a;margin-left:7px}
-
-.search{
-position:absolute;top:92px;left:14px;right:14px;z-index:5;
-background:#111e2bed;border:1px solid #ffffff18;
-border-radius:14px;padding:9px
-}
-.search input{
-width:100%;height:43px;background:#202f40;border:0;
-border-radius:9px;padding:0 13px;color:white;
-font-size:14px;outline:none
-}
-.search input::placeholder{color:#aab7c3}
-
-.panel{
-position:absolute;bottom:14px;left:12px;right:12px;z-index:5;
-background:#111c29f5;border:1px solid #ffffff1a;
-border-radius:22px;padding:16px;
-box-shadow:0 5px 30px #0008
-}
-.panel-title{font-size:14px;font-weight:bold;margin-bottom:13px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.stat{
-background:#202f40;border-radius:13px;padding:13px;
-text-align:center
-}
-.stat strong{display:block;color:#42d99a;font-size:23px;margin-bottom:5px}
-.stat span{font-size:11px;color:#aab7c3}
-.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-button{
-height:45px;border:0;border-radius:11px;
-background:#26384a;color:#fff;font-weight:bold;font-size:13px
-}
-button.primary{background:#13a878;color:white}
-button.danger{background:#853d49}
-.message{
-margin-top:12px;font-size:11px;color:#b8c6d2;
-line-height:1.7
-}
-.car-marker{
-width:42px;height:58px;filter:drop-shadow(0 4px 5px #0008);
-}
-.car-marker svg{width:100%;height:100%}
-.mapboxgl-ctrl-group{border-radius:12px!important;overflow:hidden}
-.mapboxgl-ctrl button{height:30px}
-</style>
-</head>
-
-<body>
-
-<div id="map"></div>
-
-<div class="header">
- <div>
-  <div class="logo">ROVER MAPS</div>
-  <div class="subtitle">SMART NAVIGATION SYSTEM</div>
- </div>
- <div class="live">ONLINE</div>
-</div>
-
-<div class="search">
- <input id="destination" placeholder="گەڕان بەدوای شوێنی مەبەستدا...">
-</div>
-
-<div class="panel">
- <div class="panel-title">NAVIGATION</div>
-
- <div class="stats">
-  <div class="stat">
-   <strong id="distance">--</strong>
-   <span>دووری گەشت · KM</span>
-  </div>
-  <div class="stat">
-   <strong id="duration">--</strong>
-   <span>کاتی گەشت</span>
-  </div>
- </div>
-
- <div class="buttons">
-  <button class="primary" onclick="myLocation()">شوێنی من</button>
-  <button onclick="manualMode()">دیاریکردنی ئۆتۆمبێل</button>
-  <button class="primary" onclick="makeRoute()">دەستپێکردنی ڕێگا</button>
-  <button class="danger" onclick="clearRoute()">پاککردنەوەی ڕێگا</button>
- </div>
-
- <div class="message" id="message">
-  شوێنی ئۆتۆمبێل دیاری بکە بۆ دەستپێکردنی گەشت.
- </div>
-</div>
-
+html,body,#map{margin:0;height:100%;font-family:system-ui,sans-serif}
+.p{position:fixed;z-index:2;background:#1b1d20;color:#fff;border-radius:18px;box-shadow:0 4px 18px #0006}
+button{font:inherit;color:#fff;background:#1b1d20;border:0;border-radius:14px;min-width:52px;height:52px;font-size:22px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #2a8bf2}
+#turn{top:calc(10px + env(safe-area-inset-top));left:10px;padding:12px 18px;width:min(270px,58vw);box-sizing:border-box}
+#turn b{font-size:38px}#turn div{color:#cfd3da;unicode-bidi:plaintext}
+#speed{top:calc(10px + env(safe-area-inset-top));right:74px;padding:8px 14px;text-align:center}#speed b{font-size:26px;display:block}
+#side{position:fixed;z-index:2;right:10px;top:calc(10px + env(safe-area-inset-top));display:grid;gap:10px}
+#bar{left:10px;right:10px;max-width:420px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px}
+#info{flex:1;text-align:center}#info b{font-size:20px;display:block}#info span{color:#9aa1ac;font-size:14px}
+#street{bottom:calc(168px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 16px;white-space:nowrap}
+#search{left:10px;right:10px;max-width:420px;bottom:calc(96px + env(safe-area-inset-bottom));padding:10px;z-index:3}
+#search input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:10px;border:0}
+#search button{display:block;width:100%;height:auto;text-align:start;font-size:15px;padding:10px;unicode-bidi:plaintext}
+[hidden]{display:none!important}
+.me{width:46px;height:46px}
+#side button{height:46px;font-size:14px;width:64px}#find{font-size:14px}
+#go{left:10px;right:10px;max-width:420px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px}#go button{font-size:15px;padding:0 12px;background:#33363b}#go button.on{background:#555b66;outline:2px solid #fff}#go #start{flex:1;background:#2a8bf2;font-weight:700}#side{gap:8px}
+#speed.over{background:#c62828}#limit{display:inline-block;margin-top:4px;background:#fff;color:#000;border:4px solid #d32f2f;border-radius:50%;width:34px;line-height:34px;font-weight:700}
+#alert{top:45%;left:16px;right:80px;background:#c62828;padding:12px;text-align:center;font-weight:700}
+</style></head><body><div id="map" dir="ltr"></div><div id="g" dir="ltr" hidden style="position:fixed;inset:0;z-index:1"></div><div id="warn" style="position:fixed;z-index:9;top:40%;left:16px;right:16px;background:#fff;color:#000;padding:16px;border-radius:12px;text-align:center">نەخشەکە بار نەبووە. ئەم فایلە لە Safari یان Chrome بکەرەوە و ئینتەرنێت هەبێت.</div>
+<div class="p" id="turn"><b id="dist">هەولێر</b><div id="next">کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن</div></div>
+<div class="p" id="speed"><b id="kmh">0</b>کم/کاتژمێر<br><span id="limit">—</span></div>
+<div id="side"><button id="theme" aria-label="تاریک یان ڕووناک">تاریک</button><button id="tilt" aria-label="دووڕەهەندی یان سێڕەهەندی">3D</button><button id="gps" aria-label="شوێنی من">شوێنم</button><button id="traf" aria-label="ترافیک">ترافیک</button></div>
+<div class="p" id="street" hidden></div><div class="p" id="go" hidden><button id="car">ئۆتۆمبێل</button><button id="foot">پیادە</button><button id="start">دەست پێ بکە</button></div>
+<div class="p" id="search" hidden><input id="q" placeholder="بۆ کوێ؟ (Enter دابگرە)"><div id="res"></div></div>
+<div class="p" id="bar"><button id="find" aria-label="گەڕان">گەڕان</button><div id="info"><b id="eta">نەخشەی هەولێر</b><span id="sum">شوێنێک هەڵبژێرە</span></div><button id="stop" aria-label="لابردنی ڕێگا">✕</button></div>
 <script>
-mapboxgl.accessToken='YOUR_NEW_PUBLIC_MAPBOX_TOKEN';
+const $=id=>document.getElementById(id);
+let mode=0,follow=true,fixed=false,acc=0,me=[44.0092,36.1850],route=null,steps=[],cum=[],dest=null,timer=null,watch=null,pin=null;
+maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true);
+const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}});
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function style(){
+ const sat=mode===2,c=mode!==1?{bg:'#303b56',green:'#2f5148',water:'#1f5075',road:'#7f8fb4',main:'#a8b9e0',b:'#54474d',t:'#dfe4f0',h:'#1c2233'}
 
-const map=new mapboxgl.Map({
- container:'map',
- style:'mapbox://styles/mapbox/streets-v12',
- center:[44.0092,36.1911],
- zoom:14,
- pitch:65,
- bearing:-15,
- antialias:true
-});
-
-map.addControl(new mapboxgl.NavigationControl(),'bottom-right');
-
-let carMarker=null;
-let startPoint=null;
-let choosingCar=false;
-
-const carHTML=`
-<div class="car-marker">
-<svg viewBox="0 0 80 110" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="body" x1="0" x2="1" y1="0" y2="1">
-  <stop offset="0" stop-color="#ffffff"/>
-  <stop offset=".45" stop-color="#b8c6d1"/>
-  <stop offset="1" stop-color="#687b8b"/>
- </linearGradient>
- <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1">
-  <stop offset="0" stop-color="#24465e"/>
-  <stop offset="1" stop-color="#071521"/>
- </linearGradient>
-</defs>
-<path d="M19 23 Q19 8 31 5 L49 5 Q61 8 61 23 L69 39 L70 82 Q68 101 54 104 L26 104 Q12 101 10 82 L11 39Z"
-fill="#17212b" stroke="#050b11" stroke-width="3"/>
-<path d="M20 26 Q22 12 33 11 L47 11 Q58 12 60 26 L64 42 L16 42Z"
-fill="url(#body)" stroke="#637687" stroke-width="2"/>
-<path d="M19 44 L61 44 L65 78 Q63 94 52 98 L28 98 Q17 94 15 78Z"
-fill="url(#body)" stroke="#526777" stroke-width="2"/>
-<path d="M23 29 Q25 19 34 17 L46 17 Q55 19 57 29 L60 40 L20 40Z"
-fill="url(#glass)" stroke="#506b7e" stroke-width="2"/>
-<path d="M18 49 L62 49 L60 73 L20 73Z" fill="url(#glass)" stroke="#607c8f" stroke-width="2"/>
-<path d="M25 77 L55 77 L52 92 L28 92Z" fill="#233b4b"/>
-<path d="M12 30 L17 30 L18 44 L11 43Z" fill="#111820"/>
-<path d="M63 30 L68 30 L69 43 L62 44Z" fill="#111820"/>
-<path d="M11 75 L17 75 L17 89 L10 88Z" fill="#111820"/>
-<path d="M63 75 L69 75 L70 88 L63 89Z" fill="#111820"/>
-<path d="M21 12 L29 8 L29 5 L23 7Z" fill="#e8f6ff"/>
-<path d="M51 8 L59 12 L57 7 L51 5Z" fill="#e8f6ff"/>
-<path d="M23 96 L31 101 L49 101 L57 96" fill="none" stroke="#405362" stroke-width="2"/>
-<path d="M34 4 L40 0 L46 4" fill="none" stroke="#ffffff" stroke-width="2"/>
-</svg>
-</div>`;
-
-map.on('load',()=>{
- const layers=map.getStyle().layers;
- let label;
- for(const l of layers){
-  if(l.type==='symbol'&&l.layout&&l.layout['text-field']){
-   label=l.id;break;
-  }
+            :{bg:'#eceae4',green:'#c3e0bd',water:'#9fcbee',road:'#ffffff',main:'#ffd98a',b:'#cfc8bf',t:'#2b2f36',h:'#ffffff'};
+ const L=(id,type,sl,paint,x={})=>({id,type,source:'o','source-layer':sl,paint,...x});
+ const name=['coalesce',['get','name:ckb'],['get','name:ku'],['get','name']];
+ const w=(a,b)=>['interpolate',['exponential',1.5],['zoom'],12,a,18,b];
+ const major=['match',['get','class'],['motorway','trunk','primary','secondary'],true,false];
+ if(sat){c.t='#ffffff';c.h='#000000'}
+ const st={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+ sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:line(route||[])}},
+ layers:[{id:'bg',type:'background',paint:{'background-color':c.bg}},
+  L('park','fill','park',{'fill-color':c.green}),
+  L('grass','fill','landcover',{'fill-color':c.green},{filter:['match',['get','class'],['grass','wood'],true,false]}),
+  L('water','fill','water',{'fill-color':c.water}),
+  L('road','line','transportation',{'line-color':c.road,'line-width':w(.6,16)},{filter:['!',major],layout:{'line-cap':'round'}}),
+  L('main','line','transportation',{'line-color':c.main,'line-width':w(2.5,30)},{filter:major,layout:{'line-cap':'round'}}),
+  {id:'route',type:'line',source:'r',paint:{'line-color':'#2a8bf2','line-width':w(5,18)},layout:{'line-cap':'round','line-join':'round'}},
+  L('b3d','fill-extrusion','building',{'fill-extrusion-color':c.b,'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9},{minzoom:13}),
+  L('rn','symbol','transportation_name',{'text-color':c.t,'text-halo-color':c.h,'text-halo-width':1.5},{layout:{'symbol-placement':'line','text-field':name,'text-font':['Noto Sans Regular'],'text-size':12}}),
+  L('poi','symbol','poi',{'text-color':c.t,'text-halo-color':c.h,'text-halo-width':1.5},{minzoom:15,layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':11}}),
+  L('pl','symbol','place',{'text-color':c.t,'text-halo-color':c.h,'text-halo-width':2},{layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':15}})]};
+ if(sat){
+  st.sources.s={type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'};
+  st.layers=st.layers.filter(l=>['bg','route','b3d','rn','poi','pl'].includes(l.id));
+  st.layers.splice(1,0,{id:'sat',type:'raster',source:'s'});
+  st.layers.find(l=>l.id==='b3d').paint['fill-extrusion-opacity']=.35;
  }
- if(!map.getLayer('rover-buildings')){
-  map.addLayer({
-   id:'rover-buildings',
-   source:'composite',
-   'source-layer':'building',
-   filter:['==',['get','extrude'],'true'],
-   type:'fill-extrusion',
-   minzoom:14,
-   paint:{
-    'fill-extrusion-color':'#aebdca',
-    'fill-extrusion-height':['get','height'],
-    'fill-extrusion-base':['get','min_height'],
-    'fill-extrusion-opacity':0.85
-   }
-  },label);
- }
-});
-
-function setCar(point){
- startPoint=[point.lng,point.lat];
-
- if(carMarker){
-  carMarker.setLngLat(point);
- }else{
-  const el=document.createElement('div');
-  el.innerHTML=carHTML;
-  carMarker=new mapboxgl.Marker({
-   element:el,
-   draggable:true,
-   rotationAlignment:'map'
-  }).setLngLat(point).addTo(map);
-
-  carMarker.on('dragend',()=>{
-   const p=carMarker.getLngLat();
-   startPoint=[p.lng,p.lat];
-   document.getElementById('message').innerText=
-   'شوێنی ئۆتۆمبێل نوێکرایەوە.';
-  });
- }
- document.getElementById('message').innerText=
- 'شوێنی ئۆتۆمبێل دیاریکرا. دەتوانیت نیشانەکە بجوڵێنیت.';
+ return st;
 }
-
-function manualMode(){
- choosingCar=true;
- document.getElementById('message').innerText=
- 'لەسەر نەخشە کلیک بکە بۆ دیاریکردنی شوێنی ئۆتۆمبێل.';
+const map=new maplibregl.Map({container:'map',style:style(),center:me,zoom:15.6,pitch:62,bearing:-15,maxPitch:75,antialias:true});
+map.on('load',()=>$('warn').hidden=true);
+const el=document.createElement('div');el.className='me';
+el.innerHTML='<svg viewBox="0 0 46 46"><path d="M23 4L40 39 23 31 6 39Z" fill="#2a8bf2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>';
+const arrow=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(me).addTo(map);
+const m=(a,b)=>new maplibregl.LngLat(...a).distanceTo(new maplibregl.LngLat(...b));
+const km=d=>d<1000?Math.round(d)+' م':(d/1000).toFixed(1)+' کم';
+function turnIcon(s){const d=s.maneuver.modifier||'';return s.maneuver.type==='arrive'?'●':d.includes('left')?'↰':d.includes('right')?'↱':d==='uturn'?'↶':'↑'}
+let started=false,by='car',busy=false;
+function update(){
+ if(!route)return;
+ let i=0,best=1e9;route.forEach((p,k)=>{const d=m(p,me);if(d<best){best=d;i=k}});
+ if(!started)i=0;
+ else if(best>60&&!busy){go(dest.to,true);return}
+ const total=cum[cum.length-1]||1,done=cum[i],left=total-done,sec=left/total*dest.time;
+ let at=0,n=0;while(n<steps.length-1&&done>=at+steps[n].distance-5){at+=steps[n].distance;n++}
+ const nx=steps[Math.min(n+1,steps.length-1)],togo=Math.max(0,at+steps[n].distance-done);
+ $('dist').textContent=turnIcon(nx)+' '+km(togo);$('next').textContent=nx.name||'ڕێگای داهاتوو';
+ $('eta').textContent=Math.ceil(sec/60)+' خولەک';
+ $('sum').textContent=km(left)+'، گەیشتن '+new Date(Date.now()+sec*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ map.getSource('r')?.setData(line(route.slice(i)));
+ if(started&&m(me,dest.to)<25){started=false;$('dist').textContent='گەیشتیت';$('next').textContent='';$('go').hidden=true}
 }
-
-map.on('click',e=>{
- if(choosingCar){
-  setCar(e.lngLat);
-  choosingCar=false;
- }
-});
-
-function myLocation(){
- navigator.geolocation.getCurrentPosition(pos=>{
-  const p={lng:pos.coords.longitude,lat:pos.coords.latitude};
-  setCar(p);
-  map.flyTo({center:[p.lng,p.lat],zoom:17,pitch:65,duration:1500});
- },()=>{
-  document.getElementById('message').innerText=
-  'نەتوانرا شوێنەکەت بدۆزرێتەوە. مۆڵەتی GPS پێویستە.';
- },{enableHighAccuracy:true,timeout:15000});
-}
-
-async function makeRoute(){
- if(!startPoint){
-  document.getElementById('message').innerText=
-  'سەرەتا شوێنی ئۆتۆمبێل دیاری بکە.';
-  return;
- }
-
- const destination=document.getElementById('destination').value.trim();
- if(!destination){
-  document.getElementById('message').innerText=
-  'ناوی شوێنی مەبەست بنووسە.';
-  return;
- }
-
- document.getElementById('message').innerText='گەڕان بۆ شوێنی مەبەست...';
-
+async function go(to,again){
+ busy=true;$('sum').textContent='ڕێگا دەدۆزرێتەوە...';
  try{
-  const url='https://api.mapbox.com/geocoding/v5/mapbox.places/'+
-  encodeURIComponent(destination)+
-  '.json?access_token='+mapboxgl.accessToken+'&limit=1&country=IQ';
-
-  const geo=await (await fetch(url)).json();
-  if(!geo.features.length)throw new Error('شوێن نەدۆزرایەوە');
-
-  const end=geo.features[0].center;
-
-  const routeURL='https://router.project-osrm.org/route/v1/driving/'+
-  startPoint.join(',')+';'+end.join(',')+
-  '?overview=full&geometries=geojson';
-
-  const data=await (await fetch(routeURL)).json();
-  if(!data.routes.length)throw new Error('ڕێگا نەدۆزرایەوە');
-
-  const r=data.routes[0];
-  document.getElementById('distance').innerText=(r.distance/1000).toFixed(1);
-  document.getElementById('duration').innerText=Math.round(r.duration/60)+' خولەک';
-
-  const feature={type:'Feature',properties:{},geometry:r.geometry};
-
-  if(map.getSource('route')){
-   map.getSource('route').setData(feature);
-  }else{
-   map.addSource('route',{type:'geojson',data:feature});
-   map.addLayer({
-    id:'route-line',type:'line',source:'route',
-    layout:{'line-join':'round','line-cap':'round'},
-    paint:{'line-color':'#10c987','line-width':7,'line-opacity':0.95}
-   });
+  const j=await(await fetch(`https://routing.openstreetmap.de/routed-${by}/route/v1/driving/${me};${to}?overview=full&geometries=geojson&steps=true`)).json();
+  const x=j.routes[0];route=x.geometry.coordinates;steps=x.legs[0].steps;dest={time:x.duration,to};
+  cum=[0];for(let i=1;i<route.length;i++)cum.push(cum[i-1]+m(route[i-1],route[i]));
+  pin?.remove();pin=new maplibregl.Marker({color:'#e5484d'}).setLngLat(to).addTo(map);
+  if(!again){started=false;follow=false;
+   const b=route.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(route[0],route[0]));
+   map.fitBounds(b,{padding:{top:170,bottom:200,left:40,right:90},pitch:0,bearing:0})}
+  $('go').hidden=false;$('start').textContent=started?'وەستان':'دەست پێ بکە';update();
+ }catch(e){$('sum').textContent='ڕێگا نەدۆزرایەوە. ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.'}
+ setTimeout(()=>busy=false,8000);
+}
+function mode_(v){by=v;$('car').className=v==='car'?'on':'';$('foot').className=v==='foot'?'on':'';if(dest&&route){started=false;go(dest.to)}}
+$('car').onclick=()=>mode_('car');$('foot').onclick=()=>mode_('foot');mode_('car');
+$('start').onclick=async()=>{
+ if(started){started=false;$('start').textContent='دەست پێ بکە';return}
+ if(!fixed){locate();$('sum').textContent='سەرەتا ڕێگە بە Location بدە';return}
+ await go(dest.to,true);started=true;follow=true;$('start').textContent='وەستان';
+ map.easeTo({center:me,zoom:17,pitch:62});update();
+};
+function move(p,kmh){
+ const b=Math.atan2((p[0]-me[0])*Math.cos(p[1]*Math.PI/180),p[1]-me[1])*180/Math.PI,turned=m(me,p)>1;
+ me=p;arrow.setLngLat(p);if(turned)arrow.setRotation(b);
+ $('kmh').textContent=Math.round(kmh);
+ if(follow)map.easeTo({center:p,bearing:turned?b:map.getBearing(),zoom:started?17:map.getZoom(),padding:{top:started?innerHeight*.35:0},duration:900,easing:t=>t});update();
+}
+const LIMIT={40:40,60:60,120:80};
+function roadName(){
+ if(!map.getSource('o'))return '';
+ const o=map.project(me),mpp=m(me,map.unproject([o.x+100,o.y]).toArray())/100;
+ let best=35,name='';
+ for(const f of map.querySourceFeatures('o',{sourceLayer:'transportation_name'})){
+  const g=f.geometry,ls=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+  const kx=111320*Math.cos(me[1]*Math.PI/180),ky=110540;
+  for(const l of ls)for(let i=1;i<l.length;i++){
+   const ax=(l[i-1][0]-me[0])*kx,ay=(l[i-1][1]-me[1])*ky,dx=(l[i][0]-me[0])*kx-ax,dy=(l[i][1]-me[1])*ky-ay;
+   const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+t*dx,ay+t*dy);
+   const q=f.properties,n=[q['name:ckb'],q['name:ku'],q.name,q['name:latin']].filter(Boolean).join(' / ');
+   if(d<best&&n){best=d;name=n}
   }
-
-  const bounds=new mapboxgl.LngLatBounds();
-  bounds.extend(startPoint);
-  bounds.extend(end);
-  map.fitBounds(bounds,{padding:100,pitch:55,duration:1400});
-
-  document.getElementById('message').innerText=
-  'ڕێگای گەشت ئامادەیە. کاتی گەشت خەمڵێنراوە و هاتوچۆی ڕاستەوخۆ نییە.';
-
- }catch(e){
-  document.getElementById('message').innerText='هەڵە: '+e.message;
  }
+ return name;
 }
-
-function clearRoute(){
- if(map.getLayer('route-line'))map.removeLayer('route-line');
- if(map.getSource('route'))map.removeSource('route');
- document.getElementById('distance').innerText='--';
- document.getElementById('duration').innerText='--';
- document.getElementById('message').innerText='ڕێگا پاککرایەوە.';
+function watchRoad(){
+ const n=roadName(),latin=n.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const w=latin.match(/(?<!\d)(120|60|40)\s*(m|م)/i),lim=w?LIMIT[w[1]]:null;
+ $('street').textContent=n.split(' / ')[0];$('street').hidden=!n;
+ $('limit').textContent=lim??'—';
+ $('speed').classList.toggle('over',!!lim&&+$('kmh').textContent>lim);
 }
-</script>
-</body>
-</html>
+setInterval(watchRoad,1000);
+let gmap=null,gdot=null;
+function showG(){
+ $('g').hidden=false;const c={lat:me[1],lng:me[0]};
+ if(!gmap){gmap=new google.maps.Map($('g'),{center:c,zoom:14,disableDefaultUI:true,gestureHandling:'greedy'});
+  new google.maps.TrafficLayer().setMap(gmap);gdot=new google.maps.Marker({map:gmap,position:c})}
+ else{gmap.setCenter(c);gdot.setPosition(c)}
+}
+window.gm_authFailure=()=>{save('gkey','');alert('کلیلی Google کار ناکات. پەڕەکە نوێ بکەرەوە و دووبارە دایبنێ.')};
+$('traf').onclick=()=>{
+ if(!$('g').hidden){$('g').hidden=true;return}
+ if(window.google?.maps){showG();return}
+ const k=load('gkey','')||(prompt('کلیلی Google Maps JavaScript API')||'').trim();if(!k)return;save('gkey',k);
+ window.showG=showG;const e=document.createElement('script');
+ e.src='https://maps.googleapis.com/maps/api/js?callback=showG&key='+encodeURIComponent(k);
+ e.onerror=()=>$('sum').textContent='Google Maps بار نەبوو';document.head.append(e);
+};
+function locate(){
+ follow=true;
+ if(!navigator.geolocation){$('sum').textContent='GPS بەردەست نییە';return}
+ if(watch!==null){if(fixed)move(me,0);return}
+ $('sum').textContent='شوێنەکەت دەدۆزرێتەوە...';
+ watch=navigator.geolocation.watchPosition(g=>{
+  const p=[g.coords.longitude,g.coords.latitude];acc=Math.round(g.coords.accuracy);
+  if(!fixed){fixed=true;me=p;arrow.setLngLat(p);map.jumpTo({center:p,zoom:17})}
+  move(p,(g.coords.speed||0)*3.6);
+  if(!route)$('sum').textContent='وردی شوێن: '+acc+' م';
+ },()=>{navigator.geolocation.clearWatch(watch);watch=null;$('sum').textContent='ڕێگە بە Location بدە و دووبارە «شوێنم» دابگرە'},{enableHighAccuracy:true,maximumAge:0});
+}
+$('gps').onclick=()=>locate();
+map.on('dragstart',()=>follow=false);
+map.on('load',locate);
+$('theme').onclick=()=>{mode=(mode+1)%3;map.setStyle(style());$('theme').textContent=['تاریک','ڕووناک','مانگی'][mode]};
+$('tilt').onclick=()=>{const flat=map.getPitch()>20;map.easeTo({pitch:flat?0:62});$('tilt').textContent=flat?'2D':'3D'};
+$('stop').onclick=()=>{started=false;dest=null;$('go').hidden=true;route=null;pin?.remove();map.getSource('r').setData(line([]));$('street').hidden=true;
+ $('dist').textContent='هەولێر';$('next').textContent='کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن';$('eta').textContent='نەخشەی هەولێر';$('sum').textContent='شوێنێک هەڵبژێرە'};
+map.on('click',e=>{$('search').hidden=true;go(e.lngLat.toArray())});
+$('find').onclick=()=>{$('search').hidden=!$('search').hidden;if(!$('search').hidden)$('q').focus()};
+$('q').onkeydown=async e=>{
+ if(e.key!=='Enter'||!$('q').value.trim())return;$('res').textContent='...';
+ try{
+  const a=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox=43.85,36.32,44.18,36.06&q='+encodeURIComponent($('q').value))).json();
+  $('res').textContent=a.length?'':'هیچ نەدۆزرایەوە. ناوێکی تر تاقی بکەرەوە.';
+  a.forEach(x=>{const b=document.createElement('button');b.textContent=x.display_name.split(',').slice(0,3).join(',');
+   b.onclick=()=>{$('search').hidden=true;go([+x.lon,+x.lat])};$('res').append(b)});
+ }catch(err){$('res').textContent='گەڕان سەرکەوتوو نەبوو'}
+};
+</script></body></html>
