@@ -1,6 +1,6 @@
 <!doctype html><html lang="ckb" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="نەخشە"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon.png">
-<title>نەخشەی هەولێر 3D</title>
+<title>map draiver ērest by rover</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -39,15 +39,202 @@ button:focus-visible,input:focus-visible{outline:3px solid #2a8bf2}
 #panel{position:fixed;inset:60px 10px 20px;z-index:12;overflow:auto;padding:14px;line-height:1.8}#panel button{font-size:15px;padding:0 14px;margin:4px;background:#2a8bf2}
 #speed.over{background:#c62828}#limit{display:inline-block;margin-top:4px;background:#fff;color:#000;border:4px solid #d32f2f;border-radius:50%;width:34px;line-height:34px;font-weight:700}
 #alert{top:38%;left:16px;right:80px;background:#c62828;padding:12px;text-align:center;font-weight:700}
+
+/* ===== Cashier Modern Light Dashboard ===== */
+body.casher-mode{background:#f2f3f8;overflow:hidden}
+body.casher-mode #turn,body.casher-mode #speed,body.casher-mode #side,body.casher-mode #bar,body.casher-mode #go,body.casher-mode #search,body.casher-mode #street,body.casher-mode #alert{display:none!important}
+body.casher-mode #map{position:fixed;top:14px;bottom:14px;left:348px;right:246px;width:auto!important;height:auto!important;border-radius:24px;overflow:hidden;box-shadow:0 10px 34px rgba(30,27,75,.10);border:1px solid #e6e8f0;z-index:1}
+#casherApp{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:system-ui,-apple-system,sans-serif;color:#1e1b4b;direction:rtl}
+#casherApp *{box-sizing:border-box}
+#casherApp button,#casherApp input{font:inherit;min-width:0;height:auto}
+#cSide{pointer-events:auto;position:fixed;top:14px;bottom:14px;right:14px;width:220px;background:#fff;border-radius:24px;padding:18px 14px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 34px rgba(30,27,75,.07);border:1px solid #ebeef5;overflow:auto}
+.c-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 0 10px;border-bottom:1px solid #f0f2f8}
+.c-avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 8px 20px rgba(67,56,202,.28)}
+.c-brand b{font-size:16px;color:#1e1b4b}
+.c-brand small{font-size:12px;color:#64748b;background:#f4f5fb;padding:4px 10px;border-radius:999px;direction:ltr}
+.c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.c-stat{background:#f8f9fd;border-radius:14px;padding:8px 4px}
+.c-stat b{display:block;font-size:15px;color:#1e1b4b}
+.c-stat span{font-size:10px;color:#64748b}
+.c-nav{display:flex;flex-direction:column;gap:6px;flex:1}
+.c-nav button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 12px;border-radius:14px;background:transparent;color:#475569;font-size:13px;font-weight:600;border:0;text-align:right;cursor:pointer;transition:.18s}
+.c-nav button:hover{background:#f4f5fb;color:#1e1b4b}
+.c-nav button.on{background:#eef0ff;color:#4338ca}
+.c-nav .badge{background:#fff1eb;color:#ea580c;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
+.c-logout{margin-top:auto;padding:10px;border-radius:14px;background:#fef2f2;color:#dc2626;font-size:13px;font-weight:700;border:1px solid #fee2e2;cursor:pointer}
+#cPanel{pointer-events:auto;position:fixed;top:14px;bottom:14px;left:14px;width:322px;background:#fff;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 34px rgba(30,27,75,.07);border:1px solid #ebeef5;overflow:auto}
+#cTopMap{pointer-events:auto;position:fixed;top:24px;left:362px;right:260px;display:flex;align-items:center;gap:8px;z-index:11;max-width:460px}
+#cTopMap input{flex:1;padding:10px 14px;border-radius:14px;border:1px solid #e2e8f0;background:rgba(255,255,255,.95);color:#1e1b4b;font-size:13px;box-shadow:0 6px 18px rgba(15,23,42,.08);outline:none}
+#cTopMap button{padding:10px 12px;border-radius:14px;background:#4338ca;color:#fff;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(67,56,202,.25);cursor:pointer;white-space:nowrap}
+#cRes{pointer-events:auto;position:fixed;top:70px;left:362px;right:260px;max-width:460px;background:#fff;border-radius:16px;box-shadow:0 12px 28px rgba(15,23,42,.12);z-index:12;overflow:hidden;border:1px solid #e2e8f0}
+#cRes button{display:block;width:100%;padding:10px 14px;text-align:right;background:#fff;color:#1e1b4b;font-size:13px;border-bottom:1px solid #f1f5f9;border-radius:0;cursor:pointer}
+#cRes button:hover{background:#eef0ff}
+.c-h{display:flex;align-items:center;justify-content:space-between;margin:0}
+.c-h h3{margin:0;font-size:16px;font-weight:800;color:#1e1b4b}
+.c-pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#eef0ff;color:#4338ca}
+.c-sec{display:flex;flex-direction:column;gap:8px}
+.c-lbl{font-size:12px;font-weight:700;color:#475569;display:flex;align-items:center;justify-content:space-between}
+.c-drvs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.c-drv{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:#f8f9fd;border:1.5px solid #e6e8f0;color:#1e1b4b;cursor:pointer;transition:.16s;text-align:center}
+.c-drv.on{background:#eef0ff;border-color:#4338ca;box-shadow:0 6px 16px rgba(67,56,202,.14)}
+.c-drv b{font-size:12px;font-weight:700}
+.c-drv small{font-size:10px;color:#64748b;display:flex;align-items:center;gap:4px}
+.c-dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block}
+.c-dot.ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.c-mkt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:14px;background:#f8f9fd;border:1px solid #e6e8f0;font-size:12px;color:#334155}
+.c-mkt button{padding:5px 10px;border-radius:10px;background:#fff;border:1px solid #cbd5e1;color:#4338ca;font-size:11px;font-weight:700;cursor:pointer}
+.c-mkt button.act{background:#ea580c;color:#fff;border-color:#ea580c}
+.c-stops{display:flex;flex-direction:column;gap:6px}
+.c-stop{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:13px;background:#f4f5fb;border:1px solid #e6e8f0;font-size:12px}
+.c-stop .num{width:22px;height:22px;border-radius:50%;background:#4338ca;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.c-stop .txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1e1b4b}
+.c-stop button{background:#fee2e2;color:#dc2626;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.c-empty{padding:10px;border-radius:13px;border:1.5px dashed #cbd5e1;text-align:center;font-size:12px;color:#64748b}
+.c-money{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c-field{display:flex;flex-direction:column;gap:4px}
+.c-field label{font-size:11px;font-weight:700;color:#64748b}
+.c-field input{width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #e2e8f0;background:#f8f9fd;color:#1e1b4b;font-size:13px;font-weight:700;outline:none}
+.c-field input:focus{border-color:#4338ca;background:#fff}
+.c-total{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:13px;background:#eef0ff;color:#312e81;font-size:13px;font-weight:800}
+.c-send{width:100%;padding:12px;border-radius:15px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;font-size:14px;font-weight:800;border:0;box-shadow:0 8px 22px rgba(67,56,202,.28);cursor:pointer;transition:.16s}
+.c-send:active{transform:scale(.98)}
+.c-ord{background:#f8f9fd;border:1px solid #e6e8f0;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.c-ord-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.c-st{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.c-st.go{background:#dbeafe;color:#1d4ed8}
+.c-st.ret{background:#ffedd5;color:#c2410c}
+.c-st.done{background:#dcfce7;color:#15803d}
+.c-st.wait{background:#f1f5f9;color:#475569}
+.c-st.can{background:#fee2e2;color:#b91c1c}
+.c-meta{display:flex;flex-wrap:wrap;gap:6px 10px;color:#475569;font-size:11px;line-height:1.5}
+.c-meta b{color:#1e1b4b}
+.c-note{font-size:11px;color:#16a34a;min-height:16px;text-align:center;font-weight:700}
+.c-pin{width:28px;height:28px;border-radius:50%;background:#4338ca;color:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(67,56,202,.4);display:grid;place-items:center;font-size:12px;font-weight:800}
+.c-pin.mkt{background:#f97316}
+/* Driver order action bar */
+#drvBar{position:fixed;z-index:6;left:10px;right:10px;max-width:420px;bottom:calc(168px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:10px;background:#1b1d20;color:#fff;border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+#drvBar .dtxt{flex:1;font-size:13px;line-height:1.4}
+#drvBar .dtxt b{display:block;font-size:14px;color:#fde68a}
+#drvBar button{font-size:13px;font-weight:700;padding:0 14px;height:44px;border-radius:12px;background:#22c55e;color:#052e16;white-space:nowrap}
+#drvBar.ret{background:#7c2d12;outline:2px solid #fb923c}
+#drvBar.ret button{background:#f97316;color:#fff}
+@media(max-width:920px){
+ body.casher-mode #map{top:64px;bottom:48vh;left:10px;right:10px;border-radius:20px}
+ #cSide{top:8px;bottom:auto;left:10px;right:10px;width:auto;padding:8px 10px;border-radius:18px;flex-direction:row;align-items:center;gap:8px;overflow:visible}
+ .c-brand{flex-direction:row;padding:0;border:0;gap:8px}.c-avatar{width:34px;height:34px;font-size:14px}.c-brand small,.c-stats{display:none}
+ .c-nav{flex-direction:row;gap:4px;overflow:auto;flex:1}.c-nav button{padding:7px 9px;font-size:11px;white-space:nowrap;width:auto}
+ .c-logout{margin:0;padding:7px 9px;font-size:11px;white-space:nowrap}
+ #cTopMap{top:74px;left:18px;right:18px;max-width:none}
+ #cRes{top:120px;left:18px;right:18px;max-width:none}
+ #cPanel{top:auto;bottom:10px;left:10px;right:10px;width:auto;height:45vh;border-radius:22px;padding:12px}
+}
+
+#side button#traf.on{background:#16a34a;color:#fff;font-weight:700}
+#trafLegend{position:fixed;z-index:2;left:10px;bottom:calc(96px + env(safe-area-inset-bottom));padding:7px 12px;border-radius:999px;background:rgba(27,29,32,.92);color:#fff;font-size:11px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px #0006;backdrop-filter:blur(8px)}
+#trafLegend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#trafLegend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+body.casher-mode #trafLegend{left:362px;bottom:24px;background:rgba(255,255,255,.95);color:#1e1b4b;border:1px solid #e2e8f0}
+@media(max-width:920px){body.casher-mode #trafLegend{left:18px;bottom:calc(48vh + 10px)}}
 </style></head><body><div id="map" dir="ltr"></div><div id="red" hidden style="position:fixed;inset:0;z-index:1;pointer-events:none;background:#f0000033;box-shadow:inset 0 0 90px #f00a"></div><canvas id="sky" hidden style="position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas><div class="p" id="card" hidden style="left:12px;right:84px;max-width:380px;top:190px;padding:14px;z-index:4;line-height:1.7"></div><div class="p" id="flood" hidden style="left:12px;right:84px;max-width:380px;top:190px;padding:14px;z-index:5;background:#b3261e"></div><div id="gate" dir="rtl"></div><div class="p" id="panel" hidden></div><div id="warn" style="position:fixed;z-index:9;top:40%;left:16px;right:16px;background:#fff;color:#000;padding:16px;border-radius:12px;text-align:center">نەخشەکە بار نەبووە. ئەم فایلە لە Safari یان Chrome بکەرەوە و ئینتەرنێت هەبێت.</div>
 <div class="p" id="turn"><b id="dist">هەولێر</b><div id="next">کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن</div></div>
 <div class="p" id="speed"><b id="kmh">0</b>کم/کاتژمێر<br><span id="limit">—</span></div>
-<div id="side"><button id="theme" aria-label="تاریک یان ڕووناک">تاریک</button><button id="tilt" aria-label="دووڕەهەندی یان سێڕەهەندی">3D</button><button id="gps" aria-label="شوێنی من">شوێنم</button><button id="add">+ کامێرا</button><button id="wx">کەشوهەوا</button><button id="dash" hidden>داتا</button><button id="out">دەرچوون</button></div>
+<div id="side"><button id="theme" aria-label="تاریک یان ڕووناک">تاریک</button><button id="tilt" aria-label="دووڕەهەندی یان سێڕەهەندی">3D</button><button id="gps" aria-label="شوێنی من">شوێنم</button><button id="add">+ کامێرا</button><button id="wx">کەشوهەوا</button><button id="traf" aria-label="ترافیک">ترافیک</button><button id="dash" hidden>داتا</button><button id="out">دەرچوون</button></div>
 <div class="p" id="street" hidden></div><div class="p" id="alert" hidden></div><div class="p" id="go" hidden><button id="car">ئۆتۆمبێل</button><button id="foot">پیادە</button><button id="alt">ڕێگای تر</button><button id="start">دەست پێ بکە</button></div>
 <div class="p" id="search" hidden><input id="q" placeholder="بۆ کوێ؟ (Enter دابگرە)"><div id="res"></div></div>
-<div class="p" id="bar"><button id="find" aria-label="گەڕان">گەڕان</button><div id="info"><b id="eta">نەخشەی هەولێر</b><span id="sum">شوێنێک هەڵبژێرە</span></div><button id="stop" aria-label="لابردنی ڕێگا">✕</button></div>
-<script>
+<div class="p" id="trafLegend" hidden><span><i style="background:#22c55e"></i>کراوە</span><span><i style="background:#f59e0b"></i>مامناوەند</span><span><i style="background:#ef4444"></i>قەرەباڵغ</span></div><div class="p" id="bar"><button id="find" aria-label="گەڕان">گەڕان</button><div id="info"><b id="eta">map draiver ērest by rover</b><span id="sum">شوێنێک هەڵبژێرە</span></div><button id="stop" aria-label="لابردنی ڕێگا">✕</button></div>
+<div id="casherApp" hidden></div><div id="drvBar" hidden></div><script>
 const $=id=>document.getElementById(id);
+// ===== Real Live Traffic (TomTom Raster Flow Tiles) =====
+// کلیلە خۆڕاییەکەت لە https://developer.tomtom.com بهێنە و لە نێوان '' دایبنێ:
+const TOMTOM_KEY='hgVdEff5xP9mf3mJ7MPxMoYX2xyOBv05';
+function getTomTomKey(){return (TOMTOM_KEY||localStorage.getItem('tomtom_key')||'').trim()}
+let trafficOn=!!getTomTomKey();
+function trafficReportsData(){
+ const d=load('er',{});const pts=[];
+ for(const o of (d.orders||[]).slice(-20)){
+  if(o.last&&Object.keys(o.slow||{}).length){
+   const sec=Object.values(o.slow).reduce((a,b)=>a+b,0);
+   if(sec>=4)pts.push({type:'Feature',properties:{sev:sec>=20?'high':'mid',t:sec},geometry:{type:'Point',coordinates:o.last}});
+  }
+ }
+ return {type:'FeatureCollection',features:pts};
+}
+let trafEpoch=Math.floor(Date.now()/60000);
+let trafMode='orbis';
+function tomTomTileUrl(key){
+ const st=(mode===1)?'light':'dark';
+ if(trafMode==='orbis'){
+  return `https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/{z}/{x}/{y}?apiVersion=2&key=${encodeURIComponent(key)}&style=${st}&tileSize=256&_t=${trafEpoch}`;
+ }
+ return `https://api.tomtom.com/traffic/map/4/tile/flow/${mode===1?'relative0':'relative0-dark'}/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}&_t=${trafEpoch}`;
+}
+function ensureTomTomLayer(){
+ const key=getTomTomKey();
+ if(!key||!map.getSource('o'))return;
+ const url=tomTomTileUrl(key);
+ if(!map.getSource('tomtom_traf')){
+  try{
+   map.addSource('tomtom_traf',{type:'raster',tiles:[url],tileSize:256,maxzoom:22});
+   const beforeId=map.getLayer('route')?'route':(map.getLayer('rn')?'rn':undefined);
+   map.addLayer({id:'tomtom_flow',type:'raster',source:'tomtom_traf',paint:{'raster-opacity':1,'raster-fade-duration':200}},beforeId);
+  }catch(e){}
+ }
+}
+// Auto-check whether Orbis v2 or v1 works best for this API key (Erbil test tile z=12 x=2548 y=1602)
+(function probeTomTomEndpoint(){
+ const key=getTomTomKey();if(!key)return;
+ const testOrbis=`https://api.tomtom.com/maps/orbis/traffic/flow/raster/tile/12/2548/1602?apiVersion=2&key=${encodeURIComponent(key)}&style=dark&tileSize=256`;
+ fetch(testOrbis).then(r=>{
+  if(!r.ok){
+   trafMode='v1';
+   const src=map.getSource('tomtom_traf');
+   if(src&&src.setTiles)src.setTiles([tomTomTileUrl(key)]);
+  }
+ }).catch(()=>{});
+})();
+function applyTraffic(){
+ if(typeof role!=='undefined'&&isDriver(role))trafficOn=true;
+ const key=getTomTomKey();
+ const active=trafficOn&&!!key;
+ const btn=$('traf');
+ if(btn){
+  btn.classList.toggle('on',active);
+  if(typeof role!=='undefined'&&isDriver(role)){btn.textContent='ترافیک لایڤ';btn.title='ترافیکی ڕاستەقینە هەمیشە چالاکە بۆ شۆفێر'}
+ }
+ const leg=$('trafLegend');if(leg)leg.hidden=!active;
+ if(active)ensureTomTomLayer();
+ if(map.getLayer('tomtom_flow'))map.setLayoutProperty('tomtom_flow','visibility',active?'visible':'none');
+ if(map.getLayer('traf_pts'))map.setLayoutProperty('traf_pts','visibility',trafficOn?'visible':'none');
+ map.getSource('tp')?.setData(trafficReportsData());
+}
+function refreshLiveTraffic(){
+ const key=getTomTomKey();
+ if(!key||!trafficOn||document.hidden)return;
+ trafEpoch=Math.floor(Date.now()/60000);
+ try{
+  const src=map.getSource('tomtom_traf');
+  if(src&&src.setTiles)src.setTiles([tomTomTileUrl(key)]);
+ }catch(e){}
+ applyTraffic();
+}
+function toggleTraffic(){
+ if(typeof role!=='undefined'&&isDriver(role)){
+  trafficOn=true;refreshLiveTraffic();
+  $('alert').hidden=false;$('alert').textContent='ترافیکی لایڤ هەمیشە چالاکە بۆ شۆفێر';
+  setTimeout(()=>$('alert').hidden=true,2200);
+  return;
+ }
+ if(!getTomTomKey()){
+  const k=prompt('بۆ ترافیکی ڕاستەقینەی لایڤ، کلیلی خۆڕایی TomTom API Key بنووسە (لە my.tomtom.com):');
+  if(!k||!k.trim())return;
+  try{localStorage.setItem('tomtom_key',k.trim())}catch(e){}
+  trafficOn=true;
+ }else{
+  trafficOn=!trafficOn;
+ }
+ applyTraffic();
+}
+setInterval(refreshLiveTraffic,60000);
 let nav=false,hd=0,back=0,mode=0,follow=true,fixed=false,acc=0,me=[44.0092,36.1850],route=null,steps=[],cum=[],dest=null,timer=null,watch=null,pin=null;
 maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true);
 const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}});
@@ -108,7 +295,7 @@ function setNav(v){
  if(v===nav)return;nav=v;
  if(v){back=mode;if(mode===0)mode=1}else mode=back;
  $('theme').textContent=['تاریک','ڕووناک','مانگی'][mode];
- arrow.getElement().style.display=v&&by==='car'&&window.THREE?'none':'';map.setStyle(style());drawCar();
+ arrow.getElement().style.display=v&&by==='car'&&window.THREE?'none':'';map.setStyle(style());map.once('styledata',applyTraffic);drawCar();
 }
 function style(){
  const sat=mode===2,c=mode!==1?{bg:'#303b56',green:'#2f5148',water:'#1f5075',road:'#7f8fb4',main:'#a8b9e0',b:'#54474d',t:'#dfe4f0',h:'#1c2233'}
@@ -121,14 +308,14 @@ function style(){
  if(sat){c.t='#ffffff';c.h='#000000'}
  if(nav&&mode===1)Object.assign(c,{bg:'#e6ebf4',green:'#cfe6d6',water:'#bcd8f4',road:'#8d97ad',main:'#2c3550',b:'#ffffff'});
  const st={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
- sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:line(route||[])},k:{type:'geojson',data:camData()}},
+ sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'},r:{type:'geojson',data:line(route||[])},k:{type:'geojson',data:camData()},tp:{type:'geojson',data:trafficReportsData()}},
  layers:[{id:'bg',type:'background',paint:{'background-color':c.bg}},
   L('park','fill','park',{'fill-color':c.green}),
   L('grass','fill','landcover',{'fill-color':c.green},{filter:['match',['get','class'],['grass','wood'],true,false]}),
   L('water','fill','water',{'fill-color':c.water}),
   L('road','line','transportation',{'line-color':c.road,'line-width':w(.6,16)},{filter:['!',major],layout:{'line-cap':'round'}}),
   L('main','line','transportation',{'line-color':c.main,'line-width':w(2.5,30)},{filter:major,layout:{'line-cap':'round'}}),
-  {id:'route',type:'line',source:'r',paint:{'line-color':'#2a8bf2','line-width':w(5,18)},layout:{'line-cap':'round','line-join':'round'}},
+  {id:'traf_pts',type:'circle',source:'tp',layout:{'visibility':trafficOn?'visible':'none'},paint:{'circle-radius':14,'circle-color':['match',['get','sev'],'high','#ef4444','#f59e0b'],'circle-opacity':.42,'circle-stroke-color':'#fff','circle-stroke-width':2}},{id:'route',type:'line',source:'r',paint:{'line-color':'#2a8bf2','line-width':w(5,18)},layout:{'line-cap':'round','line-join':'round'}},
   L('b3d','fill-extrusion','building',{'fill-extrusion-color':c.b,'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9},{minzoom:13}),
   L('rn','symbol','transportation_name',{'text-color':c.t,'text-halo-color':c.h,'text-halo-width':1.5},{layout:{'symbol-placement':'line','text-field':name,'text-font':['Noto Sans Regular'],'text-size':12}}),
   L('poi','symbol','poi',{'text-color':c.t,'text-halo-color':c.h,'text-halo-width':1.5},{minzoom:15,layout:{'text-field':name,'text-font':['Noto Sans Regular'],'text-size':11}}),
@@ -137,7 +324,7 @@ function style(){
   {id:'camv',type:'symbol',source:'k',layout:{'text-field':['get','v'],'text-font':['Noto Sans Regular'],'text-size':12,'text-allow-overlap':true},paint:{'text-color':'#000000'}}]};
  if(sat){
   st.sources.s={type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'};
-  st.layers=st.layers.filter(l=>['bg','route','b3d','rn','poi','pl','cams','camv'].includes(l.id));
+  st.layers=st.layers.filter(l=>['bg','traf_pts','route','b3d','rn','poi','pl','cams','camv'].includes(l.id));
   st.layers.splice(1,0,{id:'sat',type:'raster',source:'s'});
   st.layers.find(l=>l.id==='b3d').paint['fill-extrusion-opacity']=.35;
  }
@@ -150,7 +337,7 @@ const map=new maplibregl.Map({container:'map',style:style(),center:me,zoom:15.6,
 map.once('styledata',()=>$('warn').hidden=true);
 const el=document.createElement('div');el.className='me';
 el.innerHTML='<svg viewBox="0 0 46 46"><path d="M23 4L40 39 23 31 6 39Z" fill="#2a8bf2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>';
-map.on('styledata',()=>{if(nav)drawCar()});
+map.on('styledata',()=>{if(nav)drawCar();applyTraffic()});
 const arrow=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(me).addTo(map);
 const m=(a,b)=>new maplibregl.LngLat(...a).distanceTo(new maplibregl.LngLat(...b));
 const km=d=>d<1000?Math.round(d)+' م':(d/1000).toFixed(1)+' کم';
@@ -271,7 +458,7 @@ map.once('styledata',locate);
 $('theme').onclick=()=>{mode=(mode+1)%3;map.setStyle(style());$('theme').textContent=['تاریک','ڕووناک','مانگی'][mode]};
 $('tilt').onclick=()=>{const flat=map.getPitch()>20;map.easeTo({pitch:flat?0:62});$('tilt').textContent=flat?'2D':'3D'};
 $('stop').onclick=()=>{started=false;setNav(false);dest=null;$('go').hidden=true;route=null;pin?.remove();map.getSource('r').setData(line([]));$('street').hidden=true;
- $('dist').textContent='هەولێر';$('next').textContent='کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن';$('eta').textContent='نەخشەی هەولێر';$('sum').textContent='شوێنێک هەڵبژێرە'};
+ $('dist').textContent='هەولێر';$('next').textContent='کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن';$('eta').textContent='map draiver ērest by rover';$('sum').textContent='شوێنێک هەڵبژێرە'};
 $('add').onclick=()=>{adding=!adding;$('add').textContent=adding?'کرتە بکە':'+ کامێرا'};
 map.on('click',e=>{$('search').hidden=true;
  const p=e.lngLat.toArray();
@@ -351,6 +538,9 @@ async function forecast(){
  hideTimer=setTimeout(()=>card.hidden=true,12000);
 }
 $('wx').onclick=()=>{if($('card').hidden)forecast();else $('card').hidden=true};
+$('traf').onclick=toggleTraffic;
+setInterval(()=>{if(trafficOn&&!document.hidden)applyTraffic()},30000);
+
 $('card').onclick=()=>$('card').hidden=true;
 
 // ئاگاداریی بارانی بەهێز لەسەر ڕێگاکە
@@ -377,7 +567,7 @@ const el_=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text
 function screen_(title,...kids){const g=$('gate');g.className=title==='ērest grocery'?'white':'ps';g.hidden=false;g.textContent='';const h=el_('h1','');g.append(h,...kids,el_('small','by rover / paiwast'));
  let i=0;const t=setInterval(()=>{h.textContent=title.slice(0,++i);if(i>=title.length)clearInterval(t)},60)}
 function group(...b){const d=el_('div','');d.className='g';d.append(...b);return d}
-function start_(){role=null;screen_('ērest grocery',el_('div','نەخشەی هەولێر. تۆ میوانیت یان کارمەند؟'),group(el_('button','میوان',()=>enter('guest')),el_('button','کارمەند',accounts)))}
+function start_(){role=null;screen_('ērest grocery',el_('div','map draiver ērest by rover. تۆ میوانیت یان کارمەند؟'),group(el_('button','میوان',()=>enter('guest')),el_('button','کارمەند',accounts)))}
 const icon=d=>`<svg width="44%" height="44%" viewBox="0 0 24 24" fill="none" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const KINDS=[['driver','Driver','M4 16v-3l2-6h12l2 6v3H4zM4 13h16M7 16v2M17 16v2'],
  ['casher','Casher','M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],
@@ -409,24 +599,230 @@ function ask(k){
  i.onkeydown=e=>{if(e.key==='Enter')submit()};
  screen_(k==='driver'?'Driver':USERS[k][0],i,msg,group(el_('button','چوونەژوورەوە',submit),el_('button','گەڕانەوە',accounts)))
 }
+let cTab='send',cDrv='karox',cStops=[],cSetMkt=false,cMarkers=[],cMktMark=null,cOrderPrice='',cDelivFee='',cMsg='';
+const fmtIQD=n=>(Math.round(Number(n)||0)).toLocaleString('en-US')+' د.ع';
+const fmtDur=(a,b)=>{
+ if(!a||!b||b<=a)return '—';
+ const sec=Math.round((b-a)/1000);
+ if(sec<60)return sec+' چرکە';
+ const m=Math.floor(sec/60),s=sec%60;
+ return s?`${m} خولەک و ${s} چ`:`${m} خولەک`;
+};
+function orderStops(o){
+ if(Array.isArray(o.stops)&&o.stops.length)return o.stops;
+ return o.to?[{to:o.to,label:'شوێنی 1',arrive:o.arrive||null}]:[];
+}
+function clearCMarks(){
+ cMarkers.forEach(x=>x.remove());cMarkers=[];
+ if(cMktMark){cMktMark.remove();cMktMark=null}
+}
+function renderCMarks(){
+ if(role!=='casher')return clearCMarks();
+ clearCMarks();
+ const d=get();
+ if(d.marketPos){
+  const el=el_('div','M');el.className='c-pin mkt';
+  cMktMark=new maplibregl.Marker({element:el}).setLngLat(d.marketPos).addTo(map);
+ }
+ cStops.forEach((st,idx)=>{
+  const el=el_('div',String(idx+1));el.className='c-pin';
+  cMarkers.push(new maplibregl.Marker({element:el}).setLngLat(st.to).addTo(map));
+ });
+}
+function buildCasherUI(){
+ const root=$('casherApp');root.hidden=false;root.textContent='';
+ const d=get(),activeCount=d.orders.filter(o=>!o.back&&!o.cancel).length;
+ const onlineDrvs=['karox','yousf','all'].filter(k=>Date.now()-(d.users[k]?.t||0)<30000);
+ const totalMoney=d.orders.filter(o=>!o.cancel).reduce((a,o)=>a+(Number(o.orderPrice)||0)+(Number(o.deliveryFee)||0),0);
+
+ // Sidebar
+ const side=el_('div','');side.id='cSide';
+ const br=el_('div','');br.className='c-brand';
+ const av=el_('div','ک');av.className='c-avatar';
+ br.append(av,el_('b','کاشێر'),el_('small','ērest grocery'));
+ const stats=el_('div','');stats.className='c-stats';
+ stats.innerHTML=`<div class="c-stat"><b>${activeCount}</b><span>چالاک</span></div><div class="c-stat"><b>${onlineDrvs.length}/3</b><span>ئۆنلاین</span></div><div class="c-stat"><b>${d.orders.length}</b><span>کۆی</span></div>`;
+ const nav=el_('div','');nav.className='c-nav';
+ [['send','ناردنی داواکاری',''],['orders','داواکارییەکان',activeCount?String(activeCount):''],['drivers','شۆفێرەکان',onlineDrvs.length?String(onlineDrvs.length):'']].forEach(([id,lbl,bd])=>{
+  const b=el_('button','',()=>{cTab=id;buildCasherUI()});
+  b.className=cTab===id?'on':'';
+  b.innerHTML=`<span>${lbl}</span>${bd?`<span class="badge">${bd}</span>`:''}`;
+  nav.append(b);
+ });
+ const out=el_('button','دەرچوون',()=>$('out').onclick());out.className='c-logout';
+ side.append(br,stats,nav,out);
+
+ // Top map search bar
+ const top=el_('div','');top.id='cTopMap';
+ const sq=document.createElement('input');sq.placeholder='گەڕان بۆ شوێن یان کرتە لەسەر نەخشە...';
+ const sb=el_('button','گەڕان',()=>runCSearch(sq.value));
+ const res=el_('div','');res.id='cRes';res.hidden=true;
+ sq.onkeydown=e=>{if(e.key==='Enter')runCSearch(sq.value)};
+ async function runCSearch(q){
+  if(!q.trim())return;res.hidden=false;res.textContent='';
+  try{
+   const a=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox=43.85,36.32,44.18,36.06&q='+encodeURIComponent(q))).json();
+   if(!a.length){res.append(el_('button','هیچ نەدۆزرایەوە',()=>res.hidden=true));return}
+   a.forEach(x=>{const nm=x.display_name.split(',').slice(0,2).join('، ');
+    res.append(el_('button',nm,()=>{res.hidden=true;sq.value='';const p=[+x.lon,+x.lat];map.flyTo({center:p,zoom:16});addCasherStop(p,nm)}))});
+  }catch(e){res.append(el_('button','گەڕان سەرکەوتوو نەبوو',()=>res.hidden=true))}
+ }
+ const trb=el_('button',trafficOn?'ترافیک ✓':'ترافیک',()=>{toggleTraffic();const on=trafficOn&&!!getTomTomKey();trb.textContent=on?'ترافیک ✓':'ترافیک';trb.style.background=on?'#16a34a':'#64748b'});trb.style.background=trafficOn?'#16a34a':'#64748b';top.append(sq,sb,trb);
+
+ // Action panel
+ const panel=el_('div','');panel.id='cPanel';
+ if(cTab==='send'){
+  const h=el_('div','');h.className='c-h';
+  h.append(el_('h3','داواکاری نوێ'),el_('span',cStops.length+' شوێن'));h.lastChild.className='c-pill';
+  panel.append(h);
+
+  // Driver selector
+  const ds=el_('div','');ds.className='c-sec';
+  ds.append(el_('div','شۆفێر هەڵبژێرە'));ds.lastChild.className='c-lbl';
+  const dgrid=el_('div','');dgrid.className='c-drvs';
+  ['karox','yousf','all'].forEach(k=>{
+   const on=Date.now()-(d.users[k]?.t||0)<30000;
+   const b=el_('button','',()=>{cDrv=k;buildCasherUI()});
+   b.className='c-drv'+(cDrv===k?' on':'');
+   b.innerHTML=`<b>${USERS[k][0].replace('شۆفێر ','')}</b><small><i class="c-dot${on?' ok':''}"></i>${on?'ئۆنلاین':'ئۆفلاین'}</small>`;
+   dgrid.append(b);
+  });
+  ds.append(dgrid);panel.append(ds);
+
+  // Market (origin) location
+  const mkt=el_('div','');mkt.className='c-mkt';
+  const mpos=d.marketPos;
+  mkt.append(el_('span',mpos?'مارکێت: دیاریکراوە':'مارکێت: شوێنی دەستپێک'));
+  const mb=el_('button',cSetMkt?'کرتە لە نەخشە بکە':'گۆڕینی مارکێت',()=>{cSetMkt=!cSetMkt;buildCasherUI()});
+  if(cSetMkt)mb.className='act';
+  mkt.append(mb);panel.append(mkt);
+
+  // Delivery stops (1, 2, or more!)
+  const ss=el_('div','');ss.className='c-sec';
+  const slbl=el_('div','');slbl.className='c-lbl';
+  slbl.append(el_('span','شوێنەکانی گەیاندن (دەتوانیت ٢+ زیاد بکەیت)'));
+  if(cStops.length){const clr=el_('button','سڕینەوە',()=>{cStops=[];renderCMarks();buildCasherUI()});clr.style.cssText='background:none;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer';slbl.append(clr)}
+  ss.append(slbl);
+  const slist=el_('div','');slist.className='c-stops';
+  if(!cStops.length){const em=el_('div','کرتە لەسەر نەخشەکە بکە بۆ زیادکردنی شوێنی یەکەم و دووەم');em.className='c-empty';slist.append(em)}
+  else cStops.forEach((st,i)=>{
+   const row=el_('div','');row.className='c-stop';
+   const num=el_('span',String(i+1));num.className='num';
+   const tx=el_('span',st.label||('شوێنی '+(i+1)));tx.className='txt';
+   const del=el_('button','✕',()=>{cStops.splice(i,1);renderCMarks();buildCasherUI()});
+   row.append(num,tx,del);slist.append(row);
+  });
+  ss.append(slist);panel.append(ss);
+
+  // Money fields: Order price + Delivery fee
+  const mon=el_('div','');mon.className='c-money';
+  const f1=el_('div','');f1.className='c-field';
+  const l1=el_('label','بڕی پارەی داواکاری');
+  const i1=document.createElement('input');i1.type='number';i1.inputMode='numeric';i1.placeholder='مثلاً 15000';i1.value=cOrderPrice;
+  const f2=el_('div','');f2.className='c-field';
+  const l2=el_('label','پارەی گەیاندن');
+  const i2=document.createElement('input');i2.type='number';i2.inputMode='numeric';i2.placeholder='مثلاً 2000';i2.value=cDelivFee;
+  const tot=el_('div','');tot.className='c-total';
+  const paintTot=()=>{const t=(Number(cOrderPrice)||0)+(Number(cDelivFee)||0);tot.innerHTML=`<span>کۆی گشتی</span><span>${fmtIQD(t)}</span>`};
+  i1.oninput=()=>{cOrderPrice=i1.value;paintTot()};
+  i2.oninput=()=>{cDelivFee=i2.value;paintTot()};
+  paintTot();
+  f1.append(l1,i1);f2.append(l2,i2);mon.append(f1,f2);panel.append(mon,tot);
+
+  const note=el_('div',cMsg);note.className='c-note';
+  const send=el_('button','ناردنی داواکاری بۆ شۆفێر',()=>{
+   if(!cStops.length){cMsg='سەرەتا لانیکەم شوێنێک لە نەخشەکە دیاری بکە';note.style.color='#dc2626';note.textContent=cMsg;return}
+   const n=get(),old=n.orders.find(o=>o.driver===cDrv&&!o.back&&!o.cancel);
+   if(old){if(prompt('شۆفێر داواکاری هەیە. بۆ گۆڕینی وشەی نهێنی بنووسە:')!==CHANGE_PIN)return;old.cancel=true}
+   const stopsPayload=cStops.map((s,idx)=>({to:s.to,label:s.label||('شوێنی '+(idx+1)),arrive:null}));
+   n.orders.push({
+    id:Date.now(),driver:cDrv,
+    to:stopsPayload[0].to,stops:stopsPayload,curStop:0,
+    shop:n.marketPos||null,
+    orderPrice:Number(cOrderPrice)||0,
+    deliveryFee:Number(cDelivFee)||0,
+    out:0,ret:0,slow:{},waits:0,gap:0,
+    returnEta:null,returning:false
+   });
+   put(n);
+   cStops=[];cOrderPrice='';cDelivFee='';cMsg='داواکاری بە سەرکەوتوویی نێردرا ✓';
+   renderCMarks();buildCasherUI();
+   setTimeout(()=>{cMsg='';if(role==='casher'&&cTab==='send')buildCasherUI()},2600);
+  });
+  send.className='c-send';
+  panel.append(send,note);
+ }else if(cTab==='orders'){
+  const h=el_('div','');h.className='c-h';
+  h.append(el_('h3','داواکارییەکان'),el_('span',fmtIQD(totalMoney)));h.lastChild.className='c-pill';
+  panel.append(h);
+  const list=d.orders.slice(-25).reverse();
+  if(!list.length){const em=el_('div','هێشتا هیچ داواکارییەک نەنێردراوە');em.className='c-empty';panel.append(em)}
+  list.forEach(o=>{
+   const card=el_('div','');card.className='c-ord';
+   const sts=orderStops(o),doneStops=sts.filter(x=>x.arrive).length;
+   let stCls='wait',stTxt='چاوەڕوان';
+   if(o.cancel){stCls='can';stTxt='هەڵوەشێنرایەوە'}
+   else if(o.back){stCls='done';stTxt='گەیشتەوە مارکێت'}
+   else if(o.arrive||o.returning){stCls='ret';stTxt='لە گەڕانەوە بۆ مارکێت'}
+   else if(o.start){stCls='go';stTxt=`لە ڕێگای چوون (${doneStops}/${sts.length})`}
+   const topR=el_('div','');topR.className='c-ord-top';
+   topR.innerHTML=`<b>${USERS[o.driver]?.[0]||o.driver}</b><span class="c-st ${stCls}">${stTxt}</span>`;
+   const meta=el_('div','');meta.className='c-meta';
+   const totM=(Number(o.orderPrice)||0)+(Number(o.deliveryFee)||0);
+   const outDur=o.arrive?fmtDur(o.start,o.arrive):(o.start?fmtDur(o.start,Date.now()):'—');
+   const retDur=o.back?fmtDur(o.arrive,o.back):(o.returning&&o.returnEta?`پێشبینیکراو: ~${Math.ceil(o.returnEta/60)} خولەک`:(o.arrive?fmtDur(o.arrive,Date.now()):'—'));
+   meta.innerHTML=`
+    <span>شوێن: <b>${sts.length}</b></span>
+    <span>داواکاری: <b>${fmtIQD(o.orderPrice||0)}</b></span>
+    <span>گەیاندن: <b>${fmtIQD(o.deliveryFee||0)}</b></span>
+    <span>کۆی: <b>${fmtIQD(totM)}</b></span>
+    <span>کاتی چوون: <b>${outDur}</b></span>
+    <span>کاتی هاتنەوە: <b>${retDur}</b></span>
+    <span>چوون: <b>${km(o.out||0)}</b> • گەڕانەوە: <b>${km(o.ret||0)}</b></span>`;
+   card.append(topR,meta);panel.append(card);
+  });
+ }else{
+  const h=el_('div','');h.className='c-h';
+  h.append(el_('h3','شۆفێرەکان'),el_('span',onlineDrvs.length+' ئۆنلاین'));h.lastChild.className='c-pill';
+  panel.append(h);
+  ['karox','yousf','all'].forEach(k=>{
+   const u=d.users[k],on=u&&Date.now()-u.t<30000;
+   const ao=d.orders.find(o=>o.driver===k&&!o.back&&!o.cancel);
+   const card=el_('div','');card.className='c-ord';
+   card.innerHTML=`<div class="c-ord-top"><b>${USERS[k][0]}</b><span class="c-st ${on?'done':'wait'}">${on?'ئۆنلاین':'ئۆفلاین'}</span></div>
+    <div class="c-meta"><span>خێرایی: <b>${on?u.v+' کم/ک':'—'}</b></span><span>دۆخ: <b>${ao?(ao.returning?'گەڕانەوە بۆ مارکێت':'لە گەیاندن'):'ئامادە'}</b></span></div>`;
+   if(on&&u.pos){card.style.cursor='pointer';card.onclick=()=>map.flyTo({center:u.pos,zoom:16})}
+   panel.append(card);
+  });
+ }
+
+ root.append(side,top,res,panel);
+ setTimeout(()=>map.resize(),60);
+ renderCMarks();
+}
+function addCasherStop(p,label){
+ cStops.push({to:p,label:label||('شوێنی '+(cStops.length+1))});
+ cMsg='';renderCMarks();buildCasherUI();
+}
 function enter(who){
  role=who;const d=get();d.log.push({who,t:Date.now()});d.log=d.log.slice(-200);put(d);
  $('gate').hidden=true;$('panel').hidden=true;
+ document.body.classList.toggle('casher-mode',who==='casher');
+ $('casherApp').hidden=who!=='casher';
  $('find').hidden=$('add').hidden=isDriver(who);$('add').hidden=!(who==='super'||who==='admin');
- $('dash').hidden=!(who==='super'||who==='admin'||who==='casher');
- locate();if(isDriver(who))keepAwake();tick();
+ $('dash').hidden=!(who==='super'||who==='admin');
+ if(who==='casher'){cTab='send';buildCasherUI()}
+ else{clearCMarks();setTimeout(()=>map.resize(),60)}
+ if(isDriver(who)){trafficOn=true;applyTraffic()}locate();if(isDriver(who))keepAwake();tick();
 }
 function pick(p){
  if(isDriver(role))return;
- if(role!=='casher')return go(p);
- const d=get(),on=['karox','yousf','all'].filter(k=>Date.now()-(d.users[k]?.t||0)<30000),box=$('panel');
- box.hidden=false;box.textContent='';box.append(el_('div',on.length?'بۆ کام شۆفێر بنێردرێت؟':'هیچ شۆفێرێک ئۆنلاین نییە'));
- on.forEach(k=>box.append(el_('button',USERS[k][0],()=>{
-  const n=get(),old=n.orders.find(o=>o.driver===k&&!o.back&&!o.cancel);
-  if(old){if(prompt('شۆفێر داواکاری هەیە. بۆ گۆڕینی شوێن وشەی نهێنی:')!==CHANGE_PIN)return;old.cancel=true}
-  n.orders.push({id:Date.now(),driver:k,to:p,out:0,ret:0,slow:{},waits:0,gap:0});put(n);box.hidden=true;$('sum').textContent='داواکاری نێردرا';
- })));
- box.append(el_('button','داخستن',()=>box.hidden=true));
+ if(role==='casher'){
+  if(cSetMkt){const d=get();d.marketPos=p;put(d);cSetMkt=false;cMsg='شوێنی مارکێت دیاریکرا ✓';renderCMarks();buildCasherUI();return}
+  addCasherStop(p,'شوێنی '+(cStops.length+1)+' ('+p[1].toFixed(3)+', '+p[0].toFixed(3)+')');
+  return;
+ }
+ return go(p);
 }
 const time=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
 let dmarks=[];
@@ -435,31 +831,92 @@ function dash(){
  for(const k of ['karox','yousf','all']){const u=d.users[k],on=u&&Date.now()-u.t<30000;
   box.append(el_('div',`${USERS[k][0]}: ${on?'ئۆنلاین، '+u.v+' کم/ک':'ئۆفلاین'}`));}
  for(const o of d.orders.slice(-15).reverse()){
-  const slow=Object.entries(o.slow).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>n+' '+c+'چ').join('، ');
-  box.append(el_('div',`— ${USERS[o.driver][0]}${o.cancel?' (هەڵوەشێنرایەوە)':''}: دەرچوون ${time(o.start)}، گەیشتن ${time(o.arrive)}، گەڕانەوە ${time(o.back)}، چوون ${km(o.out)}، هاتنەوە ${km(o.ret)}، وەستان ${o.waits}چ، لە دەرەوەی ئەپ ${o.gap}چ. خاوبوونەوە: ${slow||'—'}`));
+  const slow=Object.entries(o.slow||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>n+' '+c+'چ').join('، ');
+  const sts=orderStops(o);
+  const outD=o.arrive?fmtDur(o.start,o.arrive):'—',retD=o.back?fmtDur(o.arrive,o.back):'—';
+  box.append(el_('div',`— ${USERS[o.driver][0]}${o.cancel?' (هەڵوەشێنرایەوە)':''} [${sts.length} شوێن] | داواکاری: ${fmtIQD(o.orderPrice||0)} + گەیاندن: ${fmtIQD(o.deliveryFee||0)} | دەرچوون ${time(o.start)}، گەیشتن ${time(o.arrive)} (${outD})، گەڕانەوە ${time(o.back)} (${retD})، چوون ${km(o.out)}، هاتنەوە ${km(o.ret)}، وەستان ${o.waits}چ، لە دەرەوەی ئەپ ${o.gap}چ. خاوبوونەوە: ${slow||'—'}`));
  }
  if(role==='super')for(const l of d.log.slice(-20).reverse())box.append(el_('div',`${time(l.t)} چوونەژوورەوە: ${l.who}`));
+}
+function completeCurrentStop(o){
+ const sts=orderStops(o);
+ if(!o.start){o.start=Date.now();o.shop=o.shop||(fixed?[...me]:[...me]);o.last=[...me]}
+ const idx=o.curStop||0;
+ if(!sts[idx].arrive)sts[idx].arrive=Date.now();
+ o.stops=sts;
+ if(idx+1<sts.length){
+  o.curStop=idx+1;o.to=sts[idx+1].to;
+  go(o.to);
+ }else{
+  o.arrive=Date.now();o.returning=true;
+  const backTo=o.shop||dMarketFallback();
+  o.shop=backTo;o.to=backTo;
+  go(backTo);
+  $('dist').textContent='بگەڕێوە مارکێت';
+  $('next').textContent='هەمان ئەو شوێنەی لێی دەرچوویت';
+  $('alert').hidden=false;$('alert').textContent='گەشتەکە تەواو بوو! ئێستا بگەڕێوە مارکێت.';
+ }
+}
+function dMarketFallback(){const d=get();return d.marketPos||[...me]}
+function renderDrvBar(o){
+ const bar=$('drvBar');
+ if(!isDriver(role)||!o){bar.hidden=true;return}
+ bar.hidden=false;bar.textContent='';
+ const sts=orderStops(o),idx=o.curStop||0;
+ const tx=el_('div','');tx.className='dtxt';
+ if(o.returning||o.arrive){
+  bar.className='ret';
+  const etaTxt=dest&&route&&dest.time?`~${Math.ceil(dest.time/60)} خولەک`:'—';
+  tx.innerHTML=`<b>بگەڕێوە مارکێت</b><span>کاتی پێشبینیکراو: ${etaTxt} • پارە: ${fmtIQD((Number(o.orderPrice)||0)+(Number(o.deliveryFee)||0))}</span>`;
+  const btn=el_('button','گەیشتمەوە مارکێت',()=>{
+   const d=get(),cur=d.orders.find(x=>x.id===o.id);
+   if(cur){cur.back=Date.now();cur.returning=false;put(d)}
+   lock=null;bar.hidden=true;started=false;setNav(false);
+   $('alert').hidden=false;$('alert').textContent='گەڕانەوە بۆ مارکێت تۆمار کرا ✓';
+   setTimeout(()=>$('alert').hidden=true,4000);
+  });
+  bar.append(tx,btn);
+ }else{
+  bar.className='';
+  tx.innerHTML=`<b>شوێنی ${idx+1} لە ${sts.length}</b><span>${sts[idx]?.label||''} • ${fmtIQD((Number(o.orderPrice)||0)+(Number(o.deliveryFee)||0))}</span>`;
+  const btn=el_('button',idx+1<sts.length?'گەیشتم (شوێنی داهاتوو)':'گەیشتم (تەواو)',()=>{
+   const d=get(),cur=d.orders.find(x=>x.id===o.id);
+   if(cur){completeCurrentStop(cur);put(d);renderDrvBar(cur)}
+  });
+  bar.append(tx,btn);
+ }
 }
 function tick(){
  if(!role)return;const d=get(),v=+$('kmh').textContent;
  if(isDriver(role)){
   if(fixed)d.users[role]={t:Date.now(),pos:me,v};
   const o=d.orders.find(o=>o.driver===role&&!o.back&&!o.cancel);
-  if(!o){if(lock){lock=null;$('stop').onclick.base()}}
+  if(!o){if(lock){lock=null;$('stop').onclick.base()}renderDrvBar(null)}
   else{
-   if(lock!==o.id){lock=o.id;go(o.to)}
-   if(started&&!o.start){o.start=Date.now();o.shop=[...me];o.last=[...me]}
-   if(o.start&&fixed){const step=m(o.last,me);if(step>5){o[o.arrive?'ret':'out']+=step;o.last=[...me]}
+   const sts=orderStops(o);
+   const target=o.returning?o.shop:(sts[o.curStop||0]?.to||o.to);
+   if(lock!==o.id){lock=o.id;if(!o.shop)o.shop=d.marketPos||(fixed?[...me]:null);go(target)}
+   if(started&&!o.start){o.start=Date.now();o.shop=o.shop||[...me];o.last=[...me]}
+   if(o.start&&fixed){
+    const step=m(o.last||me,me);if(step>5){o[o.arrive?'ret':'out']+=step;o.last=[...me]}
     if(v<3)o.waits+=2;if(v<10){const n=roadName().split(' / ')[0]||'ڕێگای بێناو';o.slow[n]=(o.slow[n]||0)+2}
-    if(!o.arrive&&m(me,o.to)<40)o.arrive=Date.now();
-    else if(o.arrive&&m(me,o.shop)<60)o.back=Date.now()}
+    if(o.returning&&dest&&route){o.returnEta=Math.max(0,Math.round(dest.time))}
+    if(!o.returning&&!o.arrive&&target&&m(me,target)<40){completeCurrentStop(o)}
+    else if((o.returning||o.arrive)&&o.shop&&m(me,o.shop)<60){
+     o.back=Date.now();o.returning=false;
+     $('alert').hidden=false;$('alert').textContent='گەیشتیتەوە مارکێت ✓';
+     setTimeout(()=>$('alert').hidden=true,4000);
+    }
+   }
+   renderDrvBar(o);
   }
   put(d);
  }
  dmarks.forEach(x=>x.remove());dmarks=[];
  if(['super','admin','casher'].includes(role))for(const [k,u] of Object.entries(d.users))if(Date.now()-u.t<30000){
-  const e=el_('div',USERS[k][0]);e.className='p';e.style.cssText='position:absolute;padding:4px 8px;background:#b3261e';
+  const e=el_('div',USERS[k][0]);e.className='p';e.style.cssText='position:absolute;padding:4px 8px;background:#4338ca;font-size:11px;font-weight:700;border:2px solid #fff';
   dmarks.push(new maplibregl.Marker({element:e}).setLngLat(u.pos).addTo(map))}
+ if(role==='casher'&&cTab!=='send')buildCasherUI();
 }
 setInterval(tick,2000);
 const stopBase=$('stop').onclick;
